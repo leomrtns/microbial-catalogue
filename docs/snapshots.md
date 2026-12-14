@@ -1,0 +1,69 @@
+# Work with snapshots
+
+A snapshot is the complete state of one metadata table at a particular time. Save each version in a new directory. Use a consistent record ID across versions of the same table.
+
+## Input format
+
+Use a UTF-8 CSV with a header. Start with `record_id`, followed by at least one metadata column. Column names start with a lowercase letter and contain only lowercase letters, digits and underscores.
+
+```csv
+record_id,collection_date,region
+0001,2021,
+0002,2021-08,North
+```
+
+- Each ID must be unique within the file, nonempty and free of surrounding whitespace. Leading zeroes matter.
+- All values are read as text. Empty fields become null. Literal `NA` and partial dates stay as written.
+- Keep distinct observations under distinct IDs. A repeated ID within one version fails validation before the snapshot is published.
+- A missing field value does not establish a biological absence.
+
+## Save a version
+
+```sh
+python -m pilot snapshot pilot/data/samples.csv ../sample-version-1
+```
+
+The command copies the input to scratch space in a single pass while computing its SHA-256 digest. DuckDB writes and validates the Parquet table locally. The program then publishes two files together in a new directory.
+
+| File | Contents |
+| --- | --- |
+| `records.parquet` | The input rows as text columns with Zstandard compression |
+| `manifest.json` | Version name, import time in UTC, source filename, SHA-256 digests, sizes in bytes, row count and missing counts by field |
+
+The version name is the output directory name. The timestamp records the import time. The source release date is separate information and should be preserved in your table or accompanying notes.
+
+## Compare versions
+
+For example, if you replace the empty region on record `0001` with `South` and change its date to `2021-04`, the comparison reports one region filled and one date changed.
+
+| Result | Interpretation |
+| --- | --- |
+| `added`, `removed`, `shared` | Record IDs only in the second version, only in the first, or present in both |
+| `changed` | Two different nonempty values on a shared record |
+| `filled` | An empty field gained a value |
+| `lost` | A value became empty |
+| `new_fields`, `dropped_fields` | A column appeared or disappeared from the schema |
+
+The comparison verifies the Parquet checksums before reading the data. It reports field changes only for shared IDs and shared columns. It never picks a preferred value. Comparing a full file with a file containing only additions will make earlier records appear removed.
+
+## Use Python
+
+Run this example from the repository root in a fresh directory context where `../example-v1` and `../example-v2` do not yet exist.
+
+```python
+from pathlib import Path
+import duckdb
+from pilot.catalogue import snapshot, compare
+
+source = Path("pilot/data/samples.csv")
+first, second = Path("../example-v1"), Path("../example-v2")
+snapshot(source, first)
+snapshot(source, second)
+print(compare(first, second)["shared"])  # 20
+
+with duckdb.connect() as db:
+    table = db.read_parquet(str(first / "records.parquet"))
+    print(table.filter("record_id = 'sample-01'").fetchone())
+```
+
+If a checksum fails, check the original CSV and the manifest. Preserve the affected version and reimport the original file to a new directory. A checksum detects changes relative to the manifest. It does not authenticate the publisher.

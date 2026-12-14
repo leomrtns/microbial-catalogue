@@ -1,0 +1,72 @@
+:root {
+  --theme-color: #12675d;
+  --color-text: #253938;
+  --color-bg: #fffefa;
+  --strong-color: #123e39;
+  --sidebar-bg: #eff4ed;
+  --sidebar-border-color: #d6e2d9;
+  --sidebar-width: 17rem;
+  --link-color: #11635a;
+  --content-max-width: 49rem;
+  --border-radius: 6px;
+  --table-row-alt-bg: #f4f7f1;
+  --sidebar-name-font-family: Georgia, serif;
+  --sidebar-name-color: var(--strong-color);
+}
+.app-name-link::before {
+  content: "";
+  display: block;
+  width: 2.4rem;
+  height: 2.4rem;
+  margin: 0 auto .65rem;
+  background: url(mark.svg) center / contain no-repeat;
+}
+.markdown-section h1 {
+  font: 500 clamp(2.25rem, 5vw, 3.5rem)/1.08 Georgia, serif;
+  letter-spacing: -.035em;
+  color: var(--strong-color);
+  text-wrap: balance;
+}
+.markdown-section h1 + p { font-size: 1.14rem; line-height: 1.6; }
+.markdown-section h2 { font-size: 1.45rem; letter-spacing: -.02em; }
+.markdown-section table { font-variant-numeric: tabular-nums; font-size: .94rem; }
+.markdown-section th { text-align: left; background: #e5f0e8; }
+.markdown-section td { vertical-align: top; }
+.markdown-section pre { border: 1px solid #dde5dd; }
+.markdown-section a { text-underline-offset: .18em; }
+.scale {
+  padding: 1.3rem;
+  border: 1px solid #d9e3d9;
+  border-radius: .7rem;
+  background: #f3f7ef;
+  margin-block: 1.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.scale strong { font-size: 1.1rem; }
+.scale .bar {
+  height: .9rem;
+  display: flex;
+  gap: 3px;
+  margin: .9rem 0;
+  border-radius: .22rem;
+  overflow: hidden;
+}
+.scale .bar span:first-child { flex: 1932812; background: #19675c; }
+.scale .bar span:last-child { flex: 507565; background: #d17d37; }
+.scale .labels {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .3rem 1rem;
+  font-size: .94rem;
+}
+.scale .labels span::before {
+  content: "";
+  display: inline-block;
+  width: .65rem;
+  height: .65rem;
+  margin-right: .45rem;
+  border-radius: 50%;
+  background: #19675c;
+}
+.scale .labels span:last-child::before { background: #d17d37; }

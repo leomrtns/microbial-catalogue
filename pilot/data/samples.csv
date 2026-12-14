@@ -1,0 +1,21 @@
+record_id,dataset,country,collection_date
+sample-01,661k,UK,2019-01-15
+sample-02,661k,US,2019-03-22
+sample-03,661k,Germany,2019-06-10
+sample-04,661k,Australia,2019-08-05
+sample-05,r0.2,France,2020-01-30
+sample-06,r0.2,Japan,2020-04-12
+sample-07,r0.2,China,2020-07-18
+sample-08,r0.2,India,2020-10-25
+sample-09,Incr_release.202408,South Africa,2021-02-08
+sample-10,Incr_release.202408,Brazil,2021-05-14
+sample-11,Incr_release.202408,UK,2021-08-22
+sample-12,Incr_release.202408,US,2021-11-30
+sample-13,Incr_release.202505,Germany,2022-01-07
+sample-14,Incr_release.202505,Australia,2022-04-19
+sample-15,661k,France,2022-06-28
+sample-16,661k,Japan,2022-09-15
+sample-17,661k,China,2023-01-03
+sample-18,Incr_release.202505,India,2023-05-20
+sample-19,r0.2,South Africa,2023-08-11
+sample-20,Incr_release.202505,Brazil,2023-12-01

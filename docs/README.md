@@ -1,7 +1,7 @@
 # Microbial Catalogue
-The [review of microbial databases](databases.md) compares sources for a catalogue that retains differences among bacterial isolates. It includes an assessment of [Logan](logan.md) and a count of records with a country and collection year in the Forde group’s [AllTheBacteria metadata](genomes.md).
+The [review of microbial databases](databases.md) compares sources for a gene catalogue that preserves variation among bacterial isolates. It includes [country and year coverage in AllTheBacteria](databases.md#country-and-collection-year-in-atb), the [storage requirements of Logan50](logan.md) and a comparison of [pangenomes and gene families](families.md).
 
-The review distinguishes access without registration from permission to reuse and redistribute data. It compares [pangenome graphs and gene families](families.md), [environmental gene catalogues](metagenomes.md) and [gut collections across hosts](gut.md). Each chapter includes a commented Bash or Python example using published data or documentation and proposes analyses with guenomu, genefam-dist and other phylogenetic methods. Four charts are available offline. The original GTDB figures in the [genome chapter](genomes.md) load from the GTDB repository.
+Each chapter includes a commented example and proposes analyses with guenomu, genefam-dist and other phylogenetic methods. The figures are included in the repository for offline reading.
 ## Metadata pilot
 Use a small set of actual metadata records to check that an import preserves the original values, missing fields and provenance. Keep each version as a separate Parquet snapshot.
 

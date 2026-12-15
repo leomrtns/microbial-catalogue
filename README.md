@@ -1,7 +1,7 @@
 # Microbial Catalogue
-The [review of microbial databases](docs/databases.md) compares sources for a bacterial gene-family catalogue, including [AllTheBacteria and its derivatives](docs/genomes.md) and [Logan](docs/logan.md). It includes counts of country and collection year coverage from the Forde group’s ATB metadata.
+The [review of microbial databases](docs/databases.md) compares sources for a gene catalogue that preserves variation among bacterial isolates. It includes [country and year coverage in AllTheBacteria](docs/databases.md#country-and-collection-year-in-atb), the [storage requirements of Logan50](docs/logan.md) and a comparison of [pangenomes and gene families](docs/families.md).
 
-The review distinguishes access without registration from permission to reuse and redistribute data. It compares [pangenome graphs and gene families](docs/families.md), [environmental gene catalogues](docs/metagenomes.md) and [gut collections across hosts](docs/gut.md). Each chapter includes a commented Bash or Python example using published data or documentation and proposes analyses with guenomu, genefam-dist and other phylogenetic methods.
+Each chapter includes a commented example and proposes analyses with guenomu, genefam-dist and other phylogenetic methods. The figures are included in the repository for offline reading.
 
 The current [Python pilot](pilot/) tracks how metadata changes between releases. It saves checked Parquet snapshots, reports missing values, and distinguishes corrections from records that appear or disappear. The [original research notes and three exploratory files](https://github.com/leomrtns/microbial-catalogue/tree/3d7f5ac2799dc3c049d873aa2aab9bcaaa97184f) remain available in the Git history.
 

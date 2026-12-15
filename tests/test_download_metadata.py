@@ -1,4 +1,7 @@
-"""No network access. Serve small Parquet files through a mock HTTP client."""
+"""Test transport errors and field formatting in temporary directories only.
+
+These edge cases cannot verify the schema or contents of any live release.
+"""
 
 import csv
 import hashlib
@@ -25,24 +28,25 @@ class Response(io.BytesIO):
 
 class MetadataDownloads(unittest.TestCase):
     def setUp(self):
-        tmp = tempfile.TemporaryDirectory()
+        tmp = tempfile.TemporaryDirectory(prefix="test-only-download-")
         self.addCleanup(tmp.cleanup)
         self.folder = Path(tmp.name) / "output"
+        self.enterContext(patch.object(metadata, "SOURCES", {
+            tag: (f"test-only-{tag}.parquet", tag) for tag in ("a", "b", "c")
+        }))
         self.keys = list(metadata.SOURCES)
         self.name = metadata.SOURCES[self.keys[0]][0]
         self.http = self.enterContext(
             patch("pilot.download_metadata.urllib.request.build_opener")
         ).return_value.open
-        path = Path(tmp.name) / "fixture.parquet"
+        path = Path(tmp.name) / "test-only.parquet"
         with duckdb.connect() as db:
             db.execute("""
                 COPY (
-                    SELECT 'private-id-' || i AS run_accession, 'not for preview' AS notes,
-                           CASE WHEN i = 0 THEN ' ' ELSE 'A, B' END AS country,
-                           CASE i WHEN 0 THEN '2020' WHEN 1 THEN '2021-05'
-                                  WHEN 2 THEN '2022-10-01' WHEN 3 THEN 'uncertain'
-                             END AS collection_date
-                    FROM range(55) AS numbers(i)
+                    SELECT 'private-id' AS run_accession, 'not for preview' AS notes, *
+                    FROM (VALUES (' ', '2020'), ('A, B', '2021-05'),
+                                 ('test', '2022-10-01'), ('test', 'uncertain'), (NULL, NULL))
+                         AS cases(country, collection_date)
                 ) TO ? (FORMAT PARQUET)
             """, [str(path)])
         self.content = path.read_bytes()
@@ -56,7 +60,7 @@ class MetadataDownloads(unittest.TestCase):
         self.assertFalse((self.folder / metadata.PREVIEW).exists())
         info = json.loads(report)["files"][self.name]
         self.assertEqual(info["sha256"], hashlib.sha256(self.content).hexdigest())
-        self.assertEqual(info["rows"], 55)
+        self.assertEqual(info["rows"], 5)
         self.assertEqual(info["country_and_date"], 3)
         self.assertEqual(info["date_formats"], dict(year=1, month=1, day=1, other=1))
         self.assertIsNone(info["nonblank"]["host"])
@@ -64,7 +68,7 @@ class MetadataDownloads(unittest.TestCase):
         self.http.assert_called_once()
         with (self.folder / metadata.PREVIEW).open(newline="") as stream:
             rows = list(csv.DictReader(stream))
-        self.assertEqual(len(rows), 50)
+        self.assertEqual(len(rows), 5)
         self.assertEqual(rows[1]["country"], "A, B")
         self.assertEqual(rows[1]["collection_date"], "2021-05")
         self.assertNotIn("private-id", str(rows))

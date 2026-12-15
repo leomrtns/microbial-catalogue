@@ -5,7 +5,7 @@
   - [Work with snapshots](snapshots.md)
 
 - Evidence
-  - [Results and limits](results.md)
+  - [Validation status](results.md)
   - [Data sources](sources.md)
 
 - [GitHub repository](https://github.com/leomrtns/microbial-catalogue)

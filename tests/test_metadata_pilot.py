@@ -11,10 +11,34 @@ from pilot.catalogue import compare, snapshot
 
 class MetadataPilotTests(unittest.TestCase):
     def setUp(self):
-        temp = tempfile.TemporaryDirectory()
+        temp = tempfile.TemporaryDirectory(prefix="test-only-snapshot-")
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         self.source = self.root / "office records.csv"
+
+    def test_published_counts_and_archive_inventory_survive_import(self):
+        data = Path(__file__).with_name("data")
+        with duckdb.connect() as db:
+            for name in ("study_counts", "inventory"):
+                destination = self.root / name
+                snapshot(data / f"{name}.csv", destination)
+                db.read_parquet(str(destination / "records.parquet")).create_view(name)
+            counts = db.execute("""
+                SELECT count(*), sum(unknown::BIGINT), sum(research::BIGINT),
+                       sum(surveillance::BIGINT) FROM study_counts
+            """).fetchone()
+            groups = db.execute("SELECT project_group, count(*) FROM inventory GROUP BY 1")
+            self.assertEqual(counts, (20, 517503, 589437, 974978))
+            self.assertEqual(dict(groups.fetchall()), {"named": 580, "mixed": 251, "unknown": 437})
+
+    def test_previous_demo_snapshot_rejected_even_if_renamed(self):
+        # A real digest from the old manifest is sufficient. No old rows are needed.
+        legacy = self.root / "renamed"
+        legacy.mkdir()
+        old_digest = "0cb29cd782af6bd8b2ffa38a81bd45715e3f4904fe0a8372d768d3bb15ab25c8"
+        (legacy / "manifest.json").write_text(json.dumps({"source_sha256": old_digest}))
+        with self.assertRaisesRegex(ValueError, "Retired demo"):
+            compare(legacy, legacy)
 
     def test_revision_keeps_original_values_and_counts_only_shared_edits(self):
         before, after = self.root / "before", self.root / "after"

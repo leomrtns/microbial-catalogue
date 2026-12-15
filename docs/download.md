@@ -28,7 +28,7 @@ The script reads one table at a time. It contacts OSF only for missing files. Om
 | `metadata-preview.csv` | Optional first 50 rows per table. Review the actual country, date and instrument platform values before sharing. |
 | `ena_*.parquet` | Complete original metadata tables. Keep these on your computer. |
 
-The preview uses a snapshot label and a local ordinal for each record ID. It omits original accessions. Country strings may include a more specific location. These rows illustrate the format and are not a representative sample. You can import the preview into a new [pilot snapshot](snapshots.md).
+The preview uses a snapshot label and a local ordinal for each record ID. It omits original accessions. Country strings may include a more specific location. These rows illustrate the format and are not a representative sample. **Never use the preview IDs to match observations across releases.** You can import the preview into a new [pilot snapshot](snapshots.md).
 
 ```sh
 python -m pilot snapshot ../atb-metadata/metadata-preview.csv ../preview-v1
@@ -70,4 +70,4 @@ The script stops on an HTTP denial. It never retries automatically. After an int
 
 A successful run replaces the summary for the selected files. Only `--preview` updates the CSV. After a failed run, earlier reports may remain. Check the exit status before sharing. SHA-256 values detect changes to files listed in the previous report. They are locally calculated, not publisher signatures.
 
-The downloader was tested with local Parquet fixtures and simulated HTTP responses. The cloud environment could not verify live OSF downloads.
+See [validation status](results.md) for the checks performed so far. Live OSF downloads remain unverified in the cloud environment.

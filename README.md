@@ -2,34 +2,24 @@
 
 This repository explores a bacterial gene-family catalogue. The current [Python pilot](pilot/) tracks how metadata changes between releases. It saves checked Parquet snapshots, reports missing values, and distinguishes corrections from records that appear or disappear. The original [research notes](261214.instructions.md), notebook, and extraction script remain separate experiments.
 
-[Download public metadata](docs/download.md) · [Run the pilot](docs/quickstart.md) · [Snapshot format and Python API](docs/snapshots.md) · [Results and limitations](docs/results.md) · [Data sources and licenses](docs/sources.md)
+[Download public metadata](docs/download.md) · [Run the pilot](docs/quickstart.md) · [Snapshot format and Python API](docs/snapshots.md) · [Validation status](docs/results.md) · [Data sources and licenses](docs/sources.md)
 
-## Try the metadata demo
+## Run a small metadata pilot
 
-Run these commands from the repository root with Python 3.11 or newer.
+Use Python 3.11 or newer. Start from the repository root with a small CSV from your own records or a reviewed preview from the [metadata downloader](docs/download.md).
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r pilot/requirements.txt
-python -m pilot demo ../pilot-small
+python -m pilot snapshot ../atb-metadata/metadata-preview.csv ../preview-v1
 ```
 
-The demo uses bundled public summary data, an inventory and a synthetic test fixture. For the optional scale test, run `python -m pilot demo ../pilot-large --scale` with a fresh destination. It generates 2,440,377 synthetic records in its larger snapshot. Neither demo needs external drives or ATB archives.
-
-## Download real metadata locally
-
-After installing the dependency above, run the [metadata script](pilot/download_metadata.py) on a machine with access to OSF. It fetches three historical ENA tables and keeps them outside the repository.
-
-```sh
-python pilot/download_metadata.py ../atb-metadata --preview
-```
-
-Share `metadata-summary.json` for field coverage and, after reviewing it, `metadata-preview.csv` for a small example of the actual values. See the [download guide](docs/download.md) for the file list, offline checks and limits on interpretation.
+The last command expects an existing preview CSV and a new destination directory. Substitute your input path if needed. The [quick start](docs/quickstart.md) explains the required columns, provenance checks and limits of a preview. The software stops if the input is missing.
 
 ## Browse the documentation
 
-The [Docsify guide](docs/README.md) includes the measured run and a guide to local scratch storage. Serve the site from the repository root with the following command, then open [the local guide](http://127.0.0.1:8000/) in your browser.
+The [Docsify guide](docs/README.md) covers metadata provenance and local scratch storage. Serve the site from the repository root with the following command, then open [the local guide](http://127.0.0.1:8000/) in your browser.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1 --directory docs

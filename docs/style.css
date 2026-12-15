@@ -34,39 +34,3 @@
 .markdown-section td { vertical-align: top; }
 .markdown-section pre { border: 1px solid #dde5dd; }
 .markdown-section a { text-underline-offset: .18em; }
-.scale {
-  padding: 1.3rem;
-  border: 1px solid #d9e3d9;
-  border-radius: .7rem;
-  background: #f3f7ef;
-  margin-block: 1.75rem;
-  font-variant-numeric: tabular-nums;
-}
-.scale strong { font-size: 1.1rem; }
-.scale .bar {
-  height: .9rem;
-  display: flex;
-  gap: 3px;
-  margin: .9rem 0;
-  border-radius: .22rem;
-  overflow: hidden;
-}
-.scale .bar span:first-child { flex: 1932812; background: #19675c; }
-.scale .bar span:last-child { flex: 507565; background: #d17d37; }
-.scale .labels {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: .3rem 1rem;
-  font-size: .94rem;
-}
-.scale .labels span::before {
-  content: "";
-  display: inline-block;
-  width: .65rem;
-  height: .65rem;
-  margin-right: .45rem;
-  border-radius: 50%;
-  background: #19675c;
-}
-.scale .labels span:last-child::before { background: #d17d37; }

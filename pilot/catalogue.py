@@ -12,6 +12,20 @@ from pathlib import Path
 import duckdb
 
 
+# Source digests in the manifests created by the retired demo. Check the
+# content rather than reserving filenames that real datasets might also use.
+_RETIRED_INPUTS = {
+    "1a1698a6721d6e8cd44e3ef28a6bc8091300858f68505b559622f6fa4cc875ab",
+    "0cb29cd782af6bd8b2ffa38a81bd45715e3f4904fe0a8372d768d3bb15ab25c8",
+    "8fac34c3ee367ab42e725247e4846b13c350e9f47b0b7e6df9072c97f2da4ded",
+}
+
+
+def _check_source(digest: str) -> None:
+    if digest in _RETIRED_INPUTS:
+        raise ValueError("Retired demo data detected. Use an original metadata export.")
+
+
 @contextmanager
 def _session(scratch: Path | None):
     """Keep temporary CSVs and DuckDB spill files off the source disk."""
@@ -54,6 +68,7 @@ def snapshot(source_csv: Path, output_directory: Path, scratch: Path | None = No
     ) as pending:
         local = tmp / "incoming.csv"
         digest = _copy_and_hash(source, local)
+        _check_source(digest)
         fields = _fields(local)
         records = tmp / "records.parquet"
         # Explicit types preserve IDs such as 0001, partial dates, and literal NA.
@@ -105,6 +120,7 @@ def compare(before_directory: Path, after_directory: Path, scratch: Path | None 
         for directory, alias in [(before_directory, "older"), (after_directory, "newer")]:
             root = Path(directory)
             manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+            _check_source(manifest["source_sha256"])
             records = tmp / f"{alias}.parquet"
             digest = _copy_and_hash(root / "records.parquet", records)
             if digest != manifest["parquet_sha256"]:

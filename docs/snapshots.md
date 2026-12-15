@@ -6,12 +6,6 @@ A snapshot is the complete state of one metadata table at a particular time. Sav
 
 Use a UTF-8 CSV with a header. Start with `record_id`, followed by at least one metadata column. Column names start with a lowercase letter and contain only lowercase letters, digits and underscores.
 
-```csv
-record_id,collection_date,region
-0001,2021,
-0002,2021-08,North
-```
-
 - Each ID must be unique within the file, nonempty and free of surrounding whitespace. Leading zeroes matter.
 - All values are read as text. Empty fields become null. Literal `NA` and partial dates stay as written.
 - Keep distinct observations under distinct IDs. A repeated ID within one version fails validation before the snapshot is published.
@@ -20,7 +14,7 @@ record_id,collection_date,region
 ## Save a version
 
 ```sh
-python -m pilot snapshot pilot/data/samples.csv ../sample-version-1
+python -m pilot snapshot ../atb-metadata/metadata-preview.csv ../preview-v1
 ```
 
 The command copies the input to scratch space in a single pass while computing its SHA-256 digest. DuckDB writes and validates the Parquet table locally. The program then publishes two files together in a new directory.
@@ -34,7 +28,11 @@ The version name is the output directory name. The timestamp records the import 
 
 ## Compare versions
 
-For example, if you replace the empty region on record `0001` with `South` and change its date to `2021-04`, the comparison reports one region filled and one date changed.
+Only compare independent exports if the same IDs refer to the same observations. Replace these directory names with your two snapshot paths. The downloader's preview IDs are local to the preview and cannot be used to match records.
+
+```sh
+python -m pilot compare ../earlier-version ../later-version
+```
 
 | Result | Interpretation |
 | --- | --- |
@@ -48,22 +46,15 @@ The comparison verifies the Parquet checksums before reading the data. It report
 
 ## Use Python
 
-Run this example from the repository root in a fresh directory context where `../example-v1` and `../example-v2` do not yet exist.
+Use an existing input file and a fresh output directory. The returned manifest describes exactly the rows read from the file.
 
 ```python
 from pathlib import Path
-import duckdb
-from pilot.catalogue import snapshot, compare
+from pilot.catalogue import snapshot
 
-source = Path("pilot/data/samples.csv")
-first, second = Path("../example-v1"), Path("../example-v2")
-snapshot(source, first)
-snapshot(source, second)
-print(compare(first, second)["shared"])  # 20
-
-with duckdb.connect() as db:
-    table = db.read_parquet(str(first / "records.parquet"))
-    print(table.filter("record_id = 'sample-01'").fetchone())
+source = Path("../atb-metadata/metadata-preview.csv")
+manifest = snapshot(source, Path("../preview-python"))
+print(manifest["source_sha256"], manifest["rows"], manifest["missing"])
 ```
 
 If a checksum fails, check the original CSV and the manifest. Preserve the affected version and reimport the original file to a new directory. A checksum detects changes relative to the manifest. It does not authenticate the publisher.

@@ -2,7 +2,7 @@
 
 This repository explores a bacterial gene-family catalogue. The current [Python pilot](pilot/) tracks how metadata changes between releases. It saves checked Parquet snapshots, reports missing values, and distinguishes corrections from records that appear or disappear. The original [research notes](261214.instructions.md), notebook, and extraction script remain separate experiments.
 
-[Run the pilot](docs/quickstart.md) · [Snapshot format and Python API](docs/snapshots.md) · [Results and limitations](docs/results.md) · [Data sources and licenses](docs/sources.md)
+[Download public metadata](docs/download.md) · [Run the pilot](docs/quickstart.md) · [Snapshot format and Python API](docs/snapshots.md) · [Results and limitations](docs/results.md) · [Data sources and licenses](docs/sources.md)
 
 ## Try the metadata demo
 
@@ -16,6 +16,16 @@ python -m pilot demo ../pilot-small
 ```
 
 The demo uses bundled public summary data, an inventory and a synthetic test fixture. For the optional scale test, run `python -m pilot demo ../pilot-large --scale` with a fresh destination. It generates 2,440,377 synthetic records in its larger snapshot. Neither demo needs external drives or ATB archives.
+
+## Download real metadata locally
+
+After installing the dependency above, run the [metadata script](pilot/download_metadata.py) on a machine with access to OSF. It fetches three historical ENA tables and keeps them outside the repository.
+
+```sh
+python pilot/download_metadata.py ../atb-metadata --preview
+```
+
+Share `metadata-summary.json` for field coverage and, after reviewing it, `metadata-preview.csv` for a small example of the actual values. See the [download guide](docs/download.md) for the file list, offline checks and limits on interpretation.
 
 ## Browse the documentation
 

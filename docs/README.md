@@ -2,7 +2,7 @@
 
 The metadata pilot keeps a history of your records. When a new release changes a value, you can see what changed and still read the original observation.
 
-[Run the pilot](quickstart.md) · [Read the results](results.md)
+[Run the pilot](quickstart.md) · [Download public metadata](download.md) · [Read the results](results.md)
 
 <div class="scale">
   <strong>2,440,377 records in the simulated second release</strong>

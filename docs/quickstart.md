@@ -14,6 +14,8 @@ python -m pip install -r pilot/requirements.txt
 
 The measured run used Python 3.12 and DuckDB 1.5.6. Run the following commands from the same directory.
 
+For the real ENA tables, follow [Download public metadata](download.md). The demo below only uses the bundled examples.
+
 ## Check the example data
 
 ```sh

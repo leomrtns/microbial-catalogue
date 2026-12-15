@@ -1,4 +1,5 @@
 - [Overview](/)
+- [Catalogue handover and workflow](catalogue.md)
 
 - Microbial databases
   - [Findings and comparison](databases.md)

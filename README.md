@@ -1,4 +1,6 @@
 # Microbial Catalogue
+The [catalogue handover and workflow](docs/catalogue.md) describes one local collection for healthcare studies. The pilot combines cumulative ATB metadata, reuses completed partitions and records the provenance of existing PanMAN archives.
+
 The [review of microbial databases](docs/databases.md) compares sources for a gene catalogue that preserves variation among bacterial isolates. It includes [country and year coverage in AllTheBacteria](docs/databases.md#country-and-collection-year-in-atb), the [storage requirements of Logan50](docs/logan.md) and a comparison of [pangenomes and gene families](docs/families.md).
 
 Each chapter includes a commented example and proposes analyses with guenomu, genefam-dist and other phylogenetic methods. The figures are included in the repository for offline reading.

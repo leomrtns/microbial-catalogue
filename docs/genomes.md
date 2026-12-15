@@ -5,7 +5,9 @@ AllTheBacteria and BakRep each provide annotations for much of the same collecti
 
 The two ATB releases for which we have Bakta archives cover **2,440,377 assemblies**. ATB lists 1,932,812 for release 0.2 and 507,565 additional assemblies for the August 2024 increment. We use the [status table of 9 April 2026](https://github.com/AllTheBacteria/ATB_website/blob/fbafcd83708512df6c1d778021ec02a3d6c11bf7/src/content/docs/docs/overview.md), which agrees with the Forde group’s total. The accompanying prose gives one more assembly for the increment.
 
-The authors annotated these assemblies with Bakta 1.9.4 and its full database 5.1. Their [status tables](https://github.com/AllTheBacteria/ATB_website/blob/fbafcd83708512df6c1d778021ec02a3d6c11bf7/src/content/docs/docs/annotation.md) distinguish successful annotations from failed attempts. When annotation fails, the presence of a family remains unknown.
+The [May 2025 increment](catalogue.md#atb-releases-are-additive) adds 322,920 assemblies, bringing the total to 2,763,297. The cited status table lists Bakta annotation for the first two batches only.
+
+The authors annotated these first two batches with Bakta 1.9.4 and its full database 5.1. Their [status tables](https://github.com/AllTheBacteria/ATB_website/blob/fbafcd83708512df6c1d778021ec02a3d6c11bf7/src/content/docs/docs/annotation.md) distinguish successful annotations from failed attempts. When annotation fails, the presence of a family remains unknown.
 ### Storage and access
 In [release 0.2](https://github.com/AllTheBacteria/ATB_website/blob/fbafcd83708512df6c1d778021ec02a3d6c11bf7/src/content/docs/docs/assemblies.md) individually compressed FASTA files occupy about 3.1 TB. In batches of up to approximately 4,000 files compressed together, the same genomes occupy 89 GB. The organisers used species assignments from Sylph to help MiniPhy group similar assemblies. The order within these batches reflects the opportunities for compression and gives only a rough indication of relatedness.
 

@@ -1,0 +1,7 @@
+# Public metadata from the Forde group. Paths are relative to this plan.
+# The source already combines the base and the first increment.
+[[metadata]]
+releases = ["r0.2", "2024-08"]
+file = "../../atb-metadata/atb202408_metadata.tsv.gz"
+source = "https://github.com/FordeGenomics/Metadata_AllTheBacteria/tree/0776371a03c1765caaa49e430f58771c755a2732/202408"
+sha256 = "d0536b2fa27b313d1198c9ce8bc039ec159de0da2089e69d3aa13375086b29df"

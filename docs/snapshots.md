@@ -1,5 +1,5 @@
 # Work with snapshots
-A snapshot is the complete state of one metadata table at a particular time. Save each version in a new directory. Use a consistent record ID across versions of the same table.
+A snapshot is the complete state of one metadata table at a particular time. Save each version in a new directory. For the ATB base and its additive releases use the [cumulative workflow](catalogue.md#local-workflow). Use a consistent record ID across versions of the same table.
 ## Input format
 Use a UTF-8 CSV with a header. Start with `record_id`, followed by at least one metadata column. Column names start with a lowercase letter and contain only lowercase letters, digits and underscores.
 

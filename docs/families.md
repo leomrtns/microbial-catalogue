@@ -1,5 +1,5 @@
-# Protein families and orthology
-Which differences between genomes would we lose by keeping only a family identifier? Two copies in the same family can have different sequences. Two loci can also encode exactly the same protein. Even a complete list of the distinct proteins in an assembly can therefore give the wrong copy number.
+# Pangenomes, protein families and orthology
+A family identifier alone loses two distinctions that matter for the catalogue. Two copies in the same family can have different sequences. Two loci can also encode exactly the same protein. Even a complete list of the distinct proteins in an assembly can therefore give the wrong copy number.
 ## UniRef, UniProtKB and UniParc
 The UniProt Consortium maintains three related resources. [UniProtKB](https://www.uniprot.org/uniprotkb/) associates protein records with biological annotations, including the distinction between reviewed Swiss-Prot entries and unreviewed TrEMBL entries. [UniParc](https://www.uniprot.org/uniparc/) records distinct amino acid sequences and their history across source databases. [UniRef](https://www.uniprot.org/uniref/) groups sequences at several levels of similarity. A record in each resource answers a different question about the same protein.
 
@@ -7,7 +7,7 @@ The UniProt Consortium maintains three related resources. [UniProtKB](https://ww
 
 For a broad definition of a family, UniRef50 has the advantage that related copies can remain together. The corresponding disadvantage is that different evolutionary histories can occur within a cluster. A paralogue is a homologue related through gene duplication. Several copies assigned to one cluster are candidates for such a relationship, but cluster membership by itself does not identify the event that gave rise to them.
 
-A change of representative can change the name of a UniRef cluster. Membership can also change without a corresponding change to an individual protein. A comparison through time therefore needs the UniRef release as well as the identifier. This matters especially when comparing annotations published several years apart.
+Two sources can assign different UniRef identifiers to the same protein if they used different representatives or cluster memberships. Keeping the UniRef release with each source helps explain disagreements between annotations, even for a catalogue we intend to build only once.
 
 The [UniProt download service](https://www.uniprot.org/help/downloads) distributes bulk releases. Representative sequences in FASTA and membership records in XML have different uses. Only the latter describe which records contributed to each cluster. The [registry for UniProt RDF releases](https://github.com/awslabs/open-data-registry/blob/9e80aa3440d30163bb45dbfe3c39042e8eb22fdc/datasets/uniprot.yaml) also lists versioned bulk distributions. UniProt publishes its [copyright and licence terms](https://www.uniprot.org/help/license) under CC BY 4.0. These terms do not automatically extend to third-party records accessible through external links.
 ## What Bakta records
@@ -15,7 +15,43 @@ The [UniProt download service](https://www.uniprot.org/help/downloads) distribut
 
 A cross-reference assigned during annotation need not mean that the exact protein from an ATB assembly appeared in the original UniRef release. Conversely, the absence of a UniRef50 reference can reflect the information available to the annotator. Before drawing conclusions about family absence we need to know which fields survived in the compact ATB export. We have not verified that export against a sample of the original annotations.
 
-For this project there are consequently two distinct historical questions. Which family did the annotator assign at the time? Which proteins would we consider equivalent under the definition we have chosen for this study? Keeping the published assignment alongside the original observation lets us revisit the second question without changing the answer to the first.
+For each locus the original family assignment indicates what the annotator reported. A separate field can describe the equivalence class that we adopt for the study. Keeping the published assignment alongside the observation allows us to interpret the differences between the two definitions.
+## Pangenomes and gene families
+A pangenome describes the repertoire observed in a collection of genomes. The meaning of a shared gene depends on how the authors defined a family and what they retained about each occurrence. A family present twice on one chromosome and once on another contributes one presence to each genome in a binary matrix. A table of counts preserves the difference in copy number. Only the links to individual occurrences tell us whether the two copies in the first genome encode the same protein.
+
+The comparison also depends on the population used to define the pangenome. A family present in every member of one species can be absent from most genomes of its genus. Even within a species, a large collection from one study can dominate the observed frequency. Presence in the core is a statement about the collection under consideration.
+### PanGBank and PPanGGOLiN
+[Mainguy et al. (2026)](https://doi.org/10.1093/nar/gkag948) describe [PanGBank](https://pangbank.genoscope.cns.fr/), a collection of microbial pangenomes that the authors computed with PPanGGOLiN. Of the graph resources reviewed here, PanGBank comes closest to providing a ready-made comparison with the proposed catalogue. The authors organise genomes into species groups. Their [documentation](https://github.com/labgem/PanGBank-cli/blob/de27e2efca274799d9da927dcd10d09f9525001d/README.md) distinguishes collections drawn from GTDB, including a RefSeq subset. Two pangenomes with the same species name can therefore differ in their constituent assemblies.
+
+The [PanGBank records](https://github.com/labgem/PanGBank-api/blob/ca871c810a7c152a85e6bee3c48d1e85e8988baf/pangbank_api/models.py#L69-L130) are particularly informative about what survives aggregation. For a given genome in a particular pangenome, the authors report numbers of genes and families separately. They also distinguish fragmented genes, families containing fragments and families with multiple copies. The number of families with multiple copies counts each such family once. It cannot tell us which family occurs twice, which occurs five times or whether any of the copies have identical sequences.
+
+[Gautreau et al. (2020)](https://doi.org/10.1371/journal.pcbi.1007732) and [Arnoux et al. (2026)](https://doi.org/10.21105/joss.11101) describe [PPanGGOLiN](https://github.com/labgem/PPanGGOLiN/blob/339a4556f5c6955eda2a0e9f1f39235e7fa2d645/README.md). A vertex represents a family and an edge records adjacency between members of two families in at least one genome. The authors use both the distribution of families among genomes and their genomic neighbourhoods to estimate which families belong to the persistent, shell and cloud partitions. Broadly, these comprise widespread families, families shared by subsets of the population and rare families, respectively.
+
+A persistent family can be missing from some genomes. Conversely, defining a soft core by a frequency threshold makes no use of neighbourhood. PanGBank reports the exact core, soft core and persistent partition separately. None of these categories says that a family occurs in a single copy. The [PPanGGOLiN documentation](https://github.com/labgem/PPanGGOLiN/blob/339a4556f5c6955eda2a0e9f1f39235e7fa2d645/docs/user/whatsNewInV2.md) also distinguishes attributes of genes, families and graph edges from attributes of contigs and genomes. That distinction would allow several isolates with identical gene complements to retain their own collection records.
+
+There are two meanings of neighbourhood relevant to our project. Two genomes may contain the same set of families. Within either genome, the copies may occur in different orders or on different contigs. A list of genomes with matching family sets answers the first question. The graph describes local order. Even when two edges share a vertex, the observations supporting them may come from different genomes or different copies within one genome. We cannot infer that the whole path occurred together from the union of the edges.
+
+The [PanGBank service](https://pangbank-api.genoscope.cns.fr/) and [client documentation](https://github.com/labgem/PanGBank-api/blob/ca871c810a7c152a85e6bee3c48d1e85e8988baf/pangbank_api/sdk/README.md) describe tabular summaries and individual or grouped HDF5 files with pangenomes and their partitions. Public queries are documented without a sign-in step. We could not verify anonymous file access, the availability of a complete bulk archive or an open licence for the deposited data. The [CeCILL licence](https://github.com/labgem/PanGBank-cli/blob/de27e2efca274799d9da927dcd10d09f9525001d/LICENSE) covers the client software. We therefore use the published data model as a comparison and leave the files outside the proposed collection pending confirmation of their terms.
+The authors provide a [separate deposit for their published example](https://zenodo.org/records/22081221), identified in the [accompanying documentation](https://github.com/labgem/PanGBank-tutorial/blob/60a4fdb5e09d4460708ca07a7874e80c7adb7520/README.md). This is a useful distinction when citing the data. The deposit concerns a particular analysis. The database contains many pangenomes, and the terms of the deposit would apply only to the files it covers.
+### Other representations
+The word *graph* says little about what two connected vertices have in common. In particular, the graphs below make different claims about sequence homology. The software papers describe ways of representing pangenomes. Their availability does not establish access rights to the genomes used in individual studies.
+
+| Resource | Observations represented | Consequence for this catalogue |
+| --- | --- | --- |
+| [Panaroo](https://doi.org/10.1186/s13059-020-02090-4) | Gene clusters and their genomic context, with corrections for annotation and assembly errors | The [output descriptions](https://github.com/gtonkinhill/panaroo/blob/master/docs/gettingstarted/output.md) distinguish the graph, a binary matrix, gene identifiers and core alignments. A disagreement in family counts can arise during correction of a split gene. |
+| [panX](https://doi.org/10.1093/nar/gkx977) | Families accompanied by alignments and trees, with a separate strain phylogeny | The [authors](https://github.com/neherlab/pan-genome-analysis) describe splitting clusters using phylogenetic information, including some paralogues. Two trees for two resulting groups can describe different parts of what UniRef50 treats as one family. |
+| [PanGraph](https://doi.org/10.1099/mgen.0.001034) | Genomes as paths through blocks of homologous sequence, with alignments within blocks | A block can end within a gene or contain several genes. A repeated block can occur more than once on a path. A block count is therefore hard to interpret as a count of gene copies. |
+| [PanGenome Graph Builder (PGGB)](https://doi.org/10.1038/s41592-024-02430-3) | Sequences as paths through a graph derived from alignments | Sharing a segment expresses a proposed correspondence at the sequence level. The segment itself has no necessary correspondence to the boundaries of a coding sequence. |
+
+Panaroo, [PanGraph](https://github.com/neherlab/pangraph) and [PGGB](https://github.com/pangenome/pggb) distribute their software under the MIT licence. The panX project distributes source code and describes browsable examples. We could not establish common terms for bulk reuse of those examples.
+### Alignment and homology
+In a graph of gene families, an edge says that copies were neighbours. It makes no claim about the correspondence between particular amino acid residues. A sequence graph can encode a multiple alignment. In that case the alignment is already a hypothesis about homology. The fact that all the original sequences can be recovered from paths establishes that their content was retained. Several incompatible alignments can satisfy that property.
+
+A duplication illustrates the difficulty. In two genomes with closely related tandem copies, an alignment may associate the first copy in one genome with the second in the other. Both copies can be represented in full, and the alignment can have few mismatches. The phylogenetic interpretation nevertheless depends on which copies descend from the same ancestral locus. A second source of uncertainty concerns the position of gaps within each copy. Those two uncertainties have different consequences for the tree.
+
+[Wong, Suchard and Huelsenbeck (2008)](https://doi.org/10.1126/science.1151532) showed how alignment uncertainty can affect phylogenetic conclusions. For a published pangenome the relevant evidence includes the correspondence between copies and loci, the extent of ambiguous alignment and whether the relationships reported for a family depend on those ambiguities. A well supported tree conditional on one alignment cannot measure the uncertainty due to alternative alignments that were never considered.
+
+The same caution applies to a core-genome tree assembled from many aligned genes. Families with different histories may contribute to the same well supported split in a concatenated alignment, or a few long alignments may dominate it. A per-family tree, its alignment and the list of included copies retain evidence about this disagreement that a single summary tree omits.
 ## OMA
 [OMA](https://omabrowser.org/oma/about/) describes relationships between genes in a collection of reference proteomes. Its authors distinguish pairwise predictions of orthology, groups of mutually orthologous genes and hierarchical orthologous groups. [Altenhoff et al. (2021)](https://doi.org/10.1093/nar/gkaa1007) describe the database and its interfaces.
 
@@ -32,23 +68,44 @@ The authors distribute reference files in bulk. We could not establish one redis
 The lineage sets are distributed as public archives. The [BUSCO project](https://gitlab.com/ezlab/busco) specifies an MIT licence for version 6 of the software. We did not establish the redistribution terms of every lineage archive. The lineage name and database release matter when comparing the completeness estimates reported by different collections.
 
 For studies of duplication, selecting genes because they usually occur once introduces a particularly strong bias. A high BUSCO completeness estimate can coexist with extensive gaps in the accessory genome. We would use the reported value to describe the assembly, and avoid using the BUSCO families to stand for the distribution of copy number across the genome.
-## What counts as identical?
+## Identity across the chosen families
 For the proposed catalogue, identity is relative to a declared set of roughly 20,000 families. Presence of the same families establishes agreement in gene content at that level. It leaves open whether their sequences and the numbers of copies agree. If we retain paralogues, the comparison within a family must account for repeated copies of the same sequence as well as distinct sequences.
 
 One decision remains open. Synonymous substitutions can distinguish two coding sequences that yield identical proteins. A claim of identity should therefore say whether it refers to coding DNA or translated protein. If only amino acid sequences were compared, we cannot infer identity at the nucleotide level. The original samples and their potentially conflicting metadata remain distinct under either convention.
-## Which release was available?
-A paper may name UniRef50 without identifying the release. The [UniProt registry record](https://github.com/awslabs/open-data-registry/blob/9e80aa3440d30163bb45dbfe3c39042e8eb22fdc/datasets/uniprot.yaml) gives one account of the editions distributed in RDF. This Bash example counts distinct release labels per year in that particular record.
+## PhylomeDB
+A phylome is a collection of gene trees centred on the genes of a particular genome. [Fuentes et al. (2022)](https://doi.org/10.1093/nar/gkab966) describe [PhylomeDB](https://phylomedb.org/), which associates these trees with alignments and predictions of orthology and paralogy. Trees centred on two different genes can share many of the same sequences. Counting every tree as an independent family would give disproportionate weight to some histories.
 
-```bash
-set -o pipefail
-base=https://raw.githubusercontent.com/awslabs/open-data-registry
-revision=9e80aa3440d30163bb45dbfe3c39042e8eb22fdc
-curl -fsS --max-time 30 "$base/$revision/datasets/uniprot.yaml" |
-  awk '$2 == "Description:" && $3 == "UniProt" && $4 ~ /^[0-9]+_[0-9]+$/ {print $4}' |
-  sort -u | cut -d_ -f1 | uniq -c
+**Reported restriction on reuse.** [FAIRsharing](https://fairsharing.org/FAIRsharing.7hxxc4) describes downloadable trees and alignments and lists [CC BY-NC-SA 2.0](https://creativecommons.org/licenses/by-nc-sa/2.0/). We found that statement through [Bioregistry](https://bioregistry.io/phylomedb). We have not confirmed the terms on the live archive. We cite the collection as an example of how to associate an alignment with a published tree and exclude its records from the open data proposed here.
+## Checking the terms for a collection
+A licence recorded for a protein database may differ from the terms attached to one of its external links. The following Python example compares the licence fields for four resources. [Bioregistry](https://doi.org/10.1038/s41597-022-01807-3) collects information about the names and identifiers used by biological databases. Some entries include a separate description contributed by FAIRsharing. We display the two statements separately so that the source of each claim is clear.
+
+The variable `registry_url` is the full address of one JSON file on GitHub. The path includes `main`, so the example reads the public copy available when it runs. It needs no local installation of Bioregistry and reads no protein records. Entries may lag behind the providers’ own terms. The four short strings in `resources` identify entries in the registry. In particular, `oma.protein` denotes OMA protein identifiers.
+
+```python
+import json
+from urllib.request import urlopen
+
+# Read the current registry of database identifiers from its public repository.
+registry_url = (
+    "https://raw.githubusercontent.com/biopragmatics/bioregistry/main/"
+    "src/bioregistry/data/bioregistry.json"
+)
+with urlopen(registry_url, timeout=45) as response:
+    registry = json.load(response)
+
+# Inspect the two sources separately. Missing terms are not permission to reuse.
+resources = ("uniprot", "gtdb", "phylomedb", "oma.protein")
+print("Resource", "Bioregistry", "FAIRsharing", sep="\t")
+for key in resources:
+    record = registry[key]
+    direct = record.get("license") or "unlisted"
+    # FAIRsharing records store the licence name and its URL together.
+    terms = record.get("fairsharing", {}).get("license") or {}
+    reported = terms.get("name") or "unlisted"
+    print(key, direct, reported, sep="\t")
 ```
 
-The registry lists six editions labelled 2024 and four labelled 2025. It lists two for 2026 at the revision examined here. These are counts of entries in a particular distribution channel. They cannot establish which edition the authors of a study used or which UniRef release contributed to a particular Bakta database.
+When we ran the example, both columns listed CC BY 4.0 for UniProt and CC BY-SA 4.0 for GTDB. Only FAIRsharing supplied a licence for PhylomeDB. Neither column gave a licence for OMA proteins, although the [OMA terms](https://omabrowser.org/oma/terms_of_use/) specify CC BY 4.0 by default. This last result illustrates why an empty registry field cannot establish that access is restricted. For a single local collection the useful record is the licence supplied with the files we actually retained. There is no need to track successive editions of the registry.
 ## Two published comparisons
 An example from outside microbiology helps explain why we would retain large families. [Schreiber et al. (2014)](https://doi.org/10.1093/nar/gkt1055) describe TreeFam v9, a collection of animal gene families with inferred trees. Its relevance is historical. The authors of guenomu had access to collections of trees from TreeFam. We could not verify the current availability or terms of a complete v9 archive.
 
@@ -59,11 +116,18 @@ The 43 large families supported the accepted position of the root even without a
 This comparison gives a specific reason to distinguish the number of tips from the number of species. Copies related by duplication can carry information about the position of the root. The authors deliberately selected unusually large families, so we cannot infer from this result how often a bacterial family would be informative about the root.
 
 An example closer to this project appears in [de Oliveira Martins and Dessimoz’s Evolution 2018 poster](https://github.com/leomrtns/genefam-dist/blob/a49679cbc10c28843ddb285f3e58caa86466072b/docs/Evolution2018_LeoMartinsPoster.pdf). They presented preliminary results on fungal families from OMA, separately from their simulation study. They described each family by its distances to a fixed collection of reference trees. The same family can be close to one reference in terms of the splits it shares and to another in terms of the duplications required to reconcile their histories. The definition of each column in the resulting matrix is consequently part of the scientific record.
-## When does a family become two families?
-Suppose a duplication predates the divergence of the species in a study. Under a broad definition of the family both descendants of the duplication may occur in one tree. At a more recent ancestral level in OMA they may belong to separate groups. For the catalogue, a useful relationship to preserve is which individual copies contributed to each published group. This would allow a change in family boundaries to be distinguished from a change in the sequences available for study.
+## Applications to the catalogue and phylogenomics
+### Relating PanGBank families to the catalogue
+A useful first comparison is the number of families in multiple copies among assemblies that PanGBank and our catalogue have in common. The PanGBank summaries describe all the families its authors recognised, whereas our catalogue covers a chosen subset. We can only interpret the counts on the same set of loci. For a family with a discrepancy, the distinction between a fragmented gene and an additional complete copy matters more than the difference in the total number of genes.
 
-For **guenomu** the distinction affects the unit of inference. A single tree containing both sets of descendants describes their relationship across the duplication. Treating the two sets as separate families leaves that relationship outside both trees. The two descriptions also differ in the number of family contributions to the model. It would be misleading to count both descriptions of the same copies as independent corroboration of a species tree.
+For this purpose a link between each occurrence and the group assigned by each source is more informative than a dictionary translating one family name into another. A duplication that predates the divergence of the species under study may leave two groups at a recent ancestral level in OMA, yet both groups can belong to one UniRef50 cluster. Conversely, two UniRef50 clusters can contribute members to a single more inclusive ancestral group. Keeping both assignments documents the definition under which a gene was counted.
+### Estimating species relationships
+**guenomu** can estimate how much the inferred distribution of species trees changes when published studies treat descendants of an ancient duplication together or separately. In a joint family tree the relationship across the duplication can inform the position of the root, as in the TreeFam comparison. In separate trees that relationship lies outside both groups. The treatments also differ in the number of contributions to the model. They represent alternative descriptions of the same material, so pooling both as independent evidence would count the same copies twice.
 
-The [TreeSignal class](https://github.com/leomrtns/genefam-dist/blob/a49679cbc10c28843ddb285f3e58caa86466072b/python/treesignal/treesignal.py) in **genefam-dist** makes the choice of scale explicit. The default divides distances by theoretical bounds. The software also distinguishes raw distances from a normalisation based on estimated probabilities. The [authors’ notes](https://github.com/leomrtns/genefam-dist/blob/a49679cbc10c28843ddb285f3e58caa86466072b/README.md) describe the extension of some distances to trees with several tips per species as experimental. Normalising for scale does not make two families informative about the same branches.
+A comparison confined to the persistent families in a pangenome and one that also includes less widespread families would describe a different source of uncertainty. Species absent from the second group of families cannot contribute information about their placement through those families. Reporting how many families contain the relevant taxa helps distinguish a lack of information from conflicting topologies.
+### Comparing the signal of individual families
+**genefam-dist** can identify families for which alternative published trees differ in their distances to a common set of reference species trees. For example, trees for the same copies based on different alignments represent uncertainty about the alignment. If the copies themselves differ, the comparison also reflects how the authors defined the family. The catalogue can distinguish these two cases by retaining membership independently of the tree.
+
+The [TreeSignal class](https://github.com/leomrtns/genefam-dist/blob/a49679cbc10c28843ddb285f3e58caa86466072b/python/treesignal/treesignal.py) makes the choice of scale explicit. The default divides distances by theoretical bounds. The software also distinguishes raw distances from a normalisation based on estimated probabilities. The [authors’ notes](https://github.com/leomrtns/genefam-dist/blob/a49679cbc10c28843ddb285f3e58caa86466072b/README.md) describe the extension of some distances to trees with several tips per species as experimental. Normalising for scale does not make two families informative about the same branches.
 
 An alternative description concerns an individual branch. [Minh, Hahn and Lanfear (2020)](https://doi.org/10.1093/molbev/msaa106) define the gene concordance factor in terms of the gene trees that can resolve the branch in question. For a comparison with a published IQ-TREE analysis, the number of decisive trees matters as much as the reported percentage. A set of nearly universal BUSCO markers and a collection of families with many missing taxa can give the same percentage on very different numbers of decisive trees. A conventional calculation on single-labelled trees also requires an account of what happened to additional copies.

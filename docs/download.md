@@ -6,14 +6,17 @@ Use the [Python downloader](https://github.com/leomrtns/microbial-catalogue/blob
 Start in the repository root with Python 3.11 or newer. If you already installed the pilot, activate its virtual environment and skip the installation steps.
 
 ```sh
+# Create an isolated Python environment and activate it in this shell.
 python3 -m venv .venv
 . .venv/bin/activate
+# Install the packages required by the pilot in that environment.
 python -m pip install -r pilot/requirements.txt
 ```
 
 Choose a dedicated output directory with several GiB free. The default example writes beside the repository. To use a USB disk, replace `../atb-metadata` with a directory on the mounted drive.
 
 ```sh
+# Fetch the selected tables and write a small CSV alongside the full files.
 python pilot/download_metadata.py ../atb-metadata --preview
 ```
 
@@ -28,6 +31,7 @@ The script reads one table at a time. It contacts OSF only for missing files. Om
 The preview uses a snapshot label and a local ordinal for each record ID. It omits original accessions. Country strings may include a more specific location. These rows illustrate the format and are not a representative sample. **Never use the preview IDs to match observations across releases.** You can import the preview into a new [pilot snapshot](snapshots.md).
 
 ```sh
+# Save the existing preview as a checked Parquet table in a new directory.
 python -m pilot snapshot ../atb-metadata/metadata-preview.csv ../preview-v1
 ```
 ## Which files are included
@@ -44,6 +48,7 @@ The selection follows ATB's [account of the metadata available through August 20
 For a smaller initial check, select a single snapshot. Repeat the option to select several.
 
 ```sh
+# Limit the download and preview to the table for the specified date.
 python pilot/download_metadata.py ../atb-metadata --snapshot 2024-08-01 --preview
 ```
 ## Read the summary
@@ -54,6 +59,7 @@ python pilot/download_metadata.py ../atb-metadata --snapshot 2024-08-01 --previe
 Use the same filenames to check tables you already have. Offline mode fails if a selected file is missing.
 
 ```sh
+# Read the local copies and create the preview without contacting the archive.
 python pilot/download_metadata.py ../atb-metadata --offline --preview
 ```
 

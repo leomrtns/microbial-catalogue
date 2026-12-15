@@ -5,8 +5,8 @@
   - [Genome collections](genomes.md)
   - [Logan and Logan50](logan.md)
   - [Metagenomes and habitats](metagenomes.md)
-  - [Human gut collections](gut.md)
-  - [Families and orthology](families.md)
+  - [Gut collections across hosts](gut.md)
+  - [Pangenomes and gene families](families.md)
   - [Clinical and specialist resources](specialist.md)
 
 - Metadata pilot

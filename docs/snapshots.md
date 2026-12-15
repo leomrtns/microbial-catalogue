@@ -1,19 +1,15 @@
 # Work with snapshots
-
 A snapshot is the complete state of one metadata table at a particular time. Save each version in a new directory. Use a consistent record ID across versions of the same table.
-
 ## Input format
-
 Use a UTF-8 CSV with a header. Start with `record_id`, followed by at least one metadata column. Column names start with a lowercase letter and contain only lowercase letters, digits and underscores.
 
 - Each ID must be unique within the file, nonempty and free of surrounding whitespace. Leading zeroes matter.
 - All values are read as text. Empty fields become null. Literal `NA` and partial dates stay as written.
 - Keep distinct observations under distinct IDs. A repeated ID within one version fails validation before the snapshot is published.
 - A missing field value does not establish a biological absence.
-
 ## Save a version
-
 ```sh
+# Save the existing preview as a checked Parquet table in a new directory.
 python -m pilot snapshot ../atb-metadata/metadata-preview.csv ../preview-v1
 ```
 
@@ -25,12 +21,11 @@ The command copies the input to scratch space in a single pass while computing i
 | `manifest.json` | Version name, import time in UTC, source filename, SHA-256 digests, sizes in bytes, row count and missing counts by field |
 
 The version name is the output directory name. The timestamp records the import time. The source release date is separate information and should be preserved in your table or accompanying notes.
-
 ## Compare versions
-
 Only compare independent exports if the same IDs refer to the same observations. Replace these directory names with your two snapshot paths. The downloader's preview IDs are local to the preview and cannot be used to match records.
 
 ```sh
+# Count differences between two saved tables using their shared identifier scheme.
 python -m pilot compare ../earlier-version ../later-version
 ```
 
@@ -43,17 +38,18 @@ python -m pilot compare ../earlier-version ../later-version
 | `new_fields`, `dropped_fields` | A column appeared or disappeared from the schema |
 
 The comparison verifies the Parquet checksums before reading the data. It reports field changes only for shared IDs and shared columns. It never picks a preferred value. Comparing a full file with a file containing only additions will make earlier records appear removed.
-
 ## Use Python
-
-Use an existing input file and a fresh output directory. The returned manifest describes exactly the rows read from the file.
+Use an existing input file and a fresh output directory. The variable `source` gives the path to the CSV. The second argument to `snapshot` names the new directory. The function returns a dictionary, `manifest`, which describes exactly the rows read from the file.
 
 ```python
 from pathlib import Path
 from pilot.catalogue import snapshot
 
+# Locate the input CSV relative to the repository root.
 source = Path("../atb-metadata/metadata-preview.csv")
+# Write the snapshot and retain the summary returned by the pilot.
 manifest = snapshot(source, Path("../preview-python"))
+# Show the input digest, number of rows and counts of missing values.
 print(manifest["source_sha256"], manifest["rows"], manifest["missing"])
 ```
 

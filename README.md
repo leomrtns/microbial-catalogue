@@ -5,6 +5,8 @@ The [review of microbial databases](docs/databases.md) compares sources for a ge
 
 Each chapter includes a commented example and proposes analyses with guenomu, genefam-dist and other phylogenetic methods. The figures are included in the repository for offline reading.
 
+The [ATB pilot results](results/atb-202408/) include country and year coverage for 2,440,377 assemblies, the study selection and checksums for both Parquet outputs. See the [validation notes](docs/results.md#cumulative-atb-metadata) for the source and checks.
+
 The current [Python pilot](pilot/) tracks how metadata changes between releases. It saves checked Parquet snapshots, reports missing values, and distinguishes corrections from records that appear or disappear. The [original research notes and three exploratory files](https://github.com/leomrtns/microbial-catalogue/tree/3d7f5ac2799dc3c049d873aa2aab9bcaaa97184f) remain available in the Git history.
 
 [Download public metadata](docs/download.md) · [Run the pilot](docs/quickstart.md) · [Snapshot format and Python API](docs/snapshots.md) · [Validation status](docs/results.md) · [Data sources and licences](docs/sources.md)

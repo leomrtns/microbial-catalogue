@@ -1,0 +1,24 @@
+{
+  "pilot_commit": "6c33c9fb7bbeaf20f86fe8df9dfe3827ac3e9054",
+  "duckdb": "1.5.6",
+  "python": "3.12.14",
+  "source": "https://github.com/FordeGenomics/Metadata_AllTheBacteria/tree/0776371a03c1765caaa49e430f58771c755a2732/202408",
+  "source_file": "atb202408_metadata.tsv.gz",
+  "source_sha256": "d0536b2fa27b313d1198c9ce8bc039ec159de0da2089e69d3aa13375086b29df",
+  "releases": [
+    "r0.2",
+    "2024-08"
+  ],
+  "full_metadata": {
+    "rows": 2440377,
+    "distinct_record_ids": 2440377,
+    "bytes": 9025447,
+    "sha256": "2988160b143e2c3c83551c65105b186ba0ee61545e8035ab4f4886aab3e283af"
+  },
+  "country_year_2020": {
+    "rows": 98169,
+    "distinct_record_ids": 98169,
+    "bytes": 172122,
+    "sha256": "7dd83e450578f8b6ec13c87359a14a5108eb5d0c62588d31e77cd6d17f9f020a"
+  }
+}

@@ -1,9 +1,8 @@
 # Download public metadata
+For country and year alone, the [Forde group’s curated table](databases.md) covers the ATB releases of interest in a compressed file of about 12 MB. It omits the original date and location strings. The pilot expects a CSV with a `record_id` column, so it cannot import this compressed tab-separated table directly.
 
 Use the [Python downloader](https://github.com/leomrtns/microbial-catalogue/blob/main/pilot/download_metadata.py) on a computer with access to OSF. It fetches historical European Nucleotide Archive (ENA) metadata published by AllTheBacteria (ATB). You can check geography and collection dates without your Bakta or FASTA archives.
-
 ## Run on Linux
-
 Start in the repository root with Python 3.11 or newer. If you already installed the pilot, activate its virtual environment and skip the installation steps.
 
 ```sh
@@ -19,9 +18,7 @@ python pilot/download_metadata.py ../atb-metadata --preview
 ```
 
 The script reads one table at a time. It contacts OSF only for missing files. Omit `--preview` if you only want the original tables and a summary. To see the planned filenames without any network requests or writes, use `--plan`.
-
 ## What to share
-
 | File | Contents |
 | --- | --- |
 | `metadata-summary.json` | File sizes, SHA-256 digests, row counts, field coverage and date formats. No individual records. |
@@ -33,9 +30,7 @@ The preview uses a snapshot label and a local ordinal for each record ID. It omi
 ```sh
 python -m pilot snapshot ../atb-metadata/metadata-preview.csv ../preview-v1
 ```
-
 ## Which files are included
-
 The selection follows ATB's [account of the metadata available through August 2024](https://github.com/AllTheBacteria/ATB_website/blob/main/src/content/docs/docs/metadata_sqlite.md#L57-L88). File IDs come from the [official ATB CLI source list](https://github.com/AllTheBacteria/atb-cli/blob/cce6a82ac6b1a878cb3efb54aa760c74895cbfca/internal/sources/sources.go#L42-L47).
 
 | Snapshot | Local file | Meaning |
@@ -51,15 +46,11 @@ For a smaller initial check, select a single snapshot. Repeat the option to sele
 ```sh
 python pilot/download_metadata.py ../atb-metadata --snapshot 2024-08-01 --preview
 ```
-
 ## Read the summary
-
 `nonblank` counts entries after trimming whitespace. A JSON `null` means the column was absent. Zero means the column existed but contained no nonblank values. Text placeholders such as `unknown` count as nonblank. The summary also checks for optional fields such as host and isolation source without copying their values.
 
 `country_and_date` counts rows containing both fields. `date_formats` distinguishes year, year and month, full date, and other text by format only. A partial date stays partial. A matching format does not certify a valid calendar date.
-
 ## Offline use and interruptions
-
 Use the same filenames to check tables you already have. Offline mode fails if a selected file is missing.
 
 ```sh

@@ -36,6 +36,14 @@ There are two quite different reasons to keep a membership table. Starting with 
 Together the two sets of representatives occupy 258.5 GiB. Adding the two cluster-to-protein tables brings the total to about 1.27 TiB, or 1.40 TB in decimal units. Adding all predicted proteins to that selection brings it to about 3.35 TiB, or 3.68 TB. These estimates use the published rounded figures and exclude indices, temporary files and the existing ATB collection. No transfer speed or working space has been measured. The smaller selection fits the proposed budget of a few terabytes. It lacks the sequences of most individual members.
 
 A Logan50 representative cannot stand for the sequence of every member in a study of exact identity. A protein fragmented at a contig boundary may also be missing from the set classed as complete. Finally, [UniRef50](families.md) and Logan50 have different source populations and rules for admitting proteins. The shared number in their names gives us no correspondence between their identifiers. We have no evidence from the protein release notes that the authors revised the clusters after replacing the contigs.
+
+<figure class="comparison">
+<figcaption>Compressed space occupied by two selections from Logan50</figcaption>
+<div style="--share: 19.892%"><span>Representatives only</span> <strong>258.5 GiB</strong></div>
+<div style="--share: 100.000%"><span>With cluster membership</span> <strong>1,299.5 GiB</strong></div>
+</figure>
+
+Both selections cover the human-associated and non-human-associated sets. The second includes the cluster-to-protein tables. The bars use a common scale starting at zero. Figures calculated from the [Logan protein release notes](https://github.com/IndexThePlanet/Logan/blob/e88be6b018c14222ee7a57451fd3be92fcae0672/Proteins.md).
 ## Metadata and search
 The [accession inventory](https://github.com/IndexThePlanet/Logan/blob/e88be6b018c14222ee7a57451fd3be92fcae0672/SRA_list.md) is a much smaller resource. The authors report an 11 GB compressed CSV for v1.2 containing the SRA metadata available to them for runs with unitigs. They also describe a smaller selection of taxonomic and library fields. An organism name supplied for a mixed sample may describe the habitat or community as a whole.
 
@@ -46,3 +54,41 @@ The separate v1.2 Parquet table contains assembly statistics such as total seque
 Institut Pasteur distributes compressed files in bulk through the AWS Registry of Open Data. The registry refers users to [NCBI policy](https://www.ncbi.nlm.nih.gov/home/about/policies/) and the [NIH Genomic Data Sharing Policy](https://osp.od.nih.gov/scientific-sharing/genomic-data-sharing/). Public access alone does not establish unrestricted rights to redistribute all linked sample information. We checked the release documentation and registry entry. We did not test the file service or the search index.
 
 For questions about the distribution of a family among environmental samples, Logan extends the range of observations well beyond ATB. For a question about paralogues within individual genomes, the uncertainty over which organism contributed each sequence is decisive. We would retain the run as the observation in Logan and report the proportion of runs separately from the proportion of assemblies in [genome collections](genomes.md). Counting both as genomes would inflate the apparent sample size and change the biological meaning of the result.
+## Counting the cost of membership
+How much storage would we overlook if we budgeted only for the representatives? The Python example reads the two size tables in the authors’ versioned documentation. It selects the two sets of representatives and the two tables ordered by cluster. It never requests the objects listed in those tables.
+
+```python
+from urllib.request import urlopen
+
+base = "https://raw.githubusercontent.com/IndexThePlanet/Logan"
+revision = "e88be6b018c14222ee7a57451fd3be92fcae0672"
+with urlopen(f"{base}/{revision}/Proteins.md", timeout=30) as response:
+    lines = response.read().decode().splitlines()
+
+sizes = {}
+for line in lines:
+    if not line.startswith("| `logan50_") or ".zst`" not in line.split("|")[1]:
+        continue
+    name, description, size = (s.strip() for s in line.strip("|").split("|"))
+    amount, unit = size.split()
+    sizes[name.strip("`")] = float(amount) * {"GiB": 2**30, "TiB": 2**40}[unit]
+
+total = 0
+for suffix in ("_complete.fa.zst", "_complete_cluster-to-protein.tsv.zst"):
+    pair = [value for name, value in sizes.items() if name.endswith(suffix)]
+    if len(pair) != 2:
+        raise ValueError("Check the release table")
+    total += sum(pair)
+    print(suffix, f"{sum(pair) / 2**30:,.1f} GiB")
+print(f"Total {total / 10**12:.2f} TB")
+```
+
+The two membership tables occupy 1,041 GiB. In this selection about four fifths of the space goes to the information that connects a representative to individual records. A collection can thus appear small precisely because the information we need for comparisons among samples has been left out.
+## Whose history does a run represent?
+For the catalogue, we would distinguish a family observed in a run from a copy assigned to an assembly. The run may still be informative when the organism is unknown. For example, the range of environments in which the family occurs can be compared with the narrower range covered by isolate collections. A difference between those ranges could arise entirely from differences in sampling effort.
+
+This distinction sets a limit on the use of Logan in **guenomu**. The model allows a species to carry several copies. It still requires a species assignment for each gene tip. Assigning every sequence from a mixed run to the organism named in the submission would turn uncertainty about the source of a sequence into apparent duplication within that organism. For a study based on published gene trees, the informative distinction is whether the original investigators could attribute each tip to a genome.
+
+For **genefam-dist**, consider a family represented in two published trees, one restricted to isolates and one including sequences from environmental genomes. Which relationships became observable only when the environmental taxa were added? A difference between the two tree signatures may reflect the increase in the number of comparisons that are possible. The sampling history in Logan would help explain this difference even when only the published trees have reliable taxon assignments.
+
+[Faith (1992)](https://doi.org/10.1016/0006-3207%2892%2991201-3) proposed quantifying phylogenetic diversity from the lengths of branches connecting a set of taxa. On a common reference phylogeny with meaningful branch lengths, this gives a separate description of how much evolutionary history the sampled taxa span. Many additional runs of one isolate can increase the number of records without adding any branch length. The distinction is especially relevant to Logan because its sampling unit is the run.

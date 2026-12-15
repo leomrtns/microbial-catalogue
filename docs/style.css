@@ -34,3 +34,32 @@
 .markdown-section td { vertical-align: top; }
 .markdown-section pre { border: 1px solid #dde5dd; }
 .markdown-section a { text-underline-offset: .18em; }
+
+/* The labels and values also read as plain text in Markdown viewers without CSS. */
+.markdown-section .comparison {
+  margin: 1.6rem 0 1rem;
+  padding: 1.15rem clamp(.8rem, 3vw, 1.6rem) 1.4rem;
+  background: #f3f7f2;
+  border: 1px solid var(--sidebar-border-color);
+  border-radius: var(--border-radius);
+  font-size: .94rem;
+}
+.markdown-section .comparison figcaption {
+  font-weight: 650;
+  font-size: 1.05rem;
+  color: var(--strong-color);
+}
+.markdown-section .comparison > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-top: .85rem;
+  padding-bottom: .85rem;
+  background: linear-gradient(to right, var(--theme-color) var(--share), #d8e6df var(--share)) left bottom / 100% .6rem no-repeat;
+}
+.markdown-section .comparison strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.markdown-section img[alt*="GTDB R232"] { width: 100%; }
+@media (max-width: 540px) {
+  .markdown-section .comparison > div { flex-wrap: wrap; gap: 0 .5rem; }
+}

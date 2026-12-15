@@ -36,3 +36,34 @@ For studies of duplication, selecting genes because they usually occur once intr
 For the proposed catalogue, identity is relative to a declared set of roughly 20,000 families. Presence of the same families establishes agreement in gene content at that level. It leaves open whether their sequences and the numbers of copies agree. If we retain paralogues, the comparison within a family must account for repeated copies of the same sequence as well as distinct sequences.
 
 One decision remains open. Synonymous substitutions can distinguish two coding sequences that yield identical proteins. A claim of identity should therefore say whether it refers to coding DNA or translated protein. If only amino acid sequences were compared, we cannot infer identity at the nucleotide level. The original samples and their potentially conflicting metadata remain distinct under either convention.
+## Which release was available?
+A paper may name UniRef50 without identifying the release. The [UniProt registry record](https://github.com/awslabs/open-data-registry/blob/9e80aa3440d30163bb45dbfe3c39042e8eb22fdc/datasets/uniprot.yaml) gives one account of the editions distributed in RDF. This Bash example counts distinct release labels per year in that particular record.
+
+```bash
+set -o pipefail
+base=https://raw.githubusercontent.com/awslabs/open-data-registry
+revision=9e80aa3440d30163bb45dbfe3c39042e8eb22fdc
+curl -fsS --max-time 30 "$base/$revision/datasets/uniprot.yaml" |
+  awk '$2 == "Description:" && $3 == "UniProt" && $4 ~ /^[0-9]+_[0-9]+$/ {print $4}' |
+  sort -u | cut -d_ -f1 | uniq -c
+```
+
+The registry lists six editions labelled 2024 and four labelled 2025. It lists two for 2026 at the revision examined here. These are counts of entries in a particular distribution channel. They cannot establish which edition the authors of a study used or which UniRef release contributed to a particular Bakta database.
+## Two published comparisons
+An example from outside microbiology helps explain why we would retain large families. [Schreiber et al. (2014)](https://doi.org/10.1093/nar/gkt1055) describe TreeFam v9, a collection of animal gene families with inferred trees. Its relevance is historical. The authors of guenomu had access to collections of trees from TreeFam. We could not verify the current availability or terms of a complete v9 archive.
+
+In the [empirical comparison reported by de Oliveira Martins, Mallo and Posada](https://github.com/leomrtns/guenomu/blob/033bd1c94db14ef17e547c5f4d2ddc9305e919ac/docs/papers/paper001_guenomu.md#empirical-benchmark), the authors considered families represented in at least four of twelve *Drosophila* species. They found 4,591 single-copy families and 2,562 families with paralogues. From the latter they chose the 43 largest, with 102 to 295 tips per tree.
+
+The 43 large families supported the accepted position of the root even without an outgroup. The much larger set of single-copy families recovered the unrooted topology from the original maximum likelihood trees but did not recover the root. The authors also examined the effect of adding uncertainty to the published trees. That part of the comparison concerned uncertainty introduced by the investigators. TreeFam supplied the original maximum likelihood trees.
+
+This comparison gives a specific reason to distinguish the number of tips from the number of species. Copies related by duplication can carry information about the position of the root. The authors deliberately selected unusually large families, so we cannot infer from this result how often a bacterial family would be informative about the root.
+
+An example closer to this project appears in [de Oliveira Martins and Dessimoz’s Evolution 2018 poster](https://github.com/leomrtns/genefam-dist/blob/a49679cbc10c28843ddb285f3e58caa86466072b/docs/Evolution2018_LeoMartinsPoster.pdf). They presented preliminary results on fungal families from OMA, separately from their simulation study. They described each family by its distances to a fixed collection of reference trees. The same family can be close to one reference in terms of the splits it shares and to another in terms of the duplications required to reconcile their histories. The definition of each column in the resulting matrix is consequently part of the scientific record.
+## When does a family become two families?
+Suppose a duplication predates the divergence of the species in a study. Under a broad definition of the family both descendants of the duplication may occur in one tree. At a more recent ancestral level in OMA they may belong to separate groups. For the catalogue, a useful relationship to preserve is which individual copies contributed to each published group. This would allow a change in family boundaries to be distinguished from a change in the sequences available for study.
+
+For **guenomu** the distinction affects the unit of inference. A single tree containing both sets of descendants describes their relationship across the duplication. Treating the two sets as separate families leaves that relationship outside both trees. The two descriptions also differ in the number of family contributions to the model. It would be misleading to count both descriptions of the same copies as independent corroboration of a species tree.
+
+The [TreeSignal class](https://github.com/leomrtns/genefam-dist/blob/a49679cbc10c28843ddb285f3e58caa86466072b/python/treesignal/treesignal.py) in **genefam-dist** makes the choice of scale explicit. The default divides distances by theoretical bounds. The software also distinguishes raw distances from a normalisation based on estimated probabilities. The [authors’ notes](https://github.com/leomrtns/genefam-dist/blob/a49679cbc10c28843ddb285f3e58caa86466072b/README.md) describe the extension of some distances to trees with several tips per species as experimental. Normalising for scale does not make two families informative about the same branches.
+
+An alternative description concerns an individual branch. [Minh, Hahn and Lanfear (2020)](https://doi.org/10.1093/molbev/msaa106) define the gene concordance factor in terms of the gene trees that can resolve the branch in question. For a comparison with a published IQ-TREE analysis, the number of decisive trees matters as much as the reported percentage. A set of nearly universal BUSCO markers and a collection of families with many missing taxa can give the same percentage on very different numbers of decisive trees. A conventional calculation on single-labelled trees also requires an account of what happened to additional copies.

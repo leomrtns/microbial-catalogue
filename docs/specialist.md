@@ -14,6 +14,22 @@ EMBL-EBI documents [bulk releases in Parquet, CSV and DuckDB formats](https://gi
 The authors of the [AMR package for R](https://amr-for-r.org/) distribute reference tables independently of the software. For example, the [antimicrobial table](https://github.com/msberends/AMR/blob/main/man/antimicrobials.Rd) relates names used in clinical surveillance to compound identifiers in PubChem. The [microorganism table](https://github.com/msberends/AMR/blob/main/man/microorganisms.Rd) records taxonomic names and their sources. These tables are useful when two submitting laboratories use different names for the same entity. Preserving the original name makes it possible to revisit an ambiguous assignment.
 
 [Berends et al. (2022)](https://doi.org/10.18637/jss.v104.i03) describe the package. Its [reference tables](https://amr-for-r.org/articles/datasets.html) are available in bulk in several formats, including Parquet and Excel. The authors distribute the software under GPL-2. Separate terms may apply to incorporated standards. The CABBAGE documentation cites version 3.0.0 of this package, so the portal and the package are related sources of clinical terminology.
+## Population surveillance
+The country and year on a sample record invite comparisons with national surveillance statistics. The geographical correspondence is often much closer than the correspondence between the populations sampled. A hospital that contributed many genomes to a public archive may account for only a small share of the patients represented in a national report.
+### WHO GLASS
+Through the [Global Antimicrobial Resistance and Use Surveillance System (GLASS)](https://www.who.int/initiatives/glass), the World Health Organization (WHO) collates reports from national surveillance programmes. The [GLASS report for 2022](https://www.who.int/publications/i/item/9789240062702) describes the development of the system. In the [2025 dashboard edition](https://worldhealthorg.shinyapps.io/glass-dashboard/#!/amr), the latest global estimates concerned infections reported in 2023. The difference between the year of observation and that of publication matters when comparing surveillance reports with the dates on archived samples.
+
+For the proportion of infections resistant to a particular antibiotic, the denominator comprises bacteriologically confirmed infections with an interpretable susceptibility result for that antibiotic. A rate of testing per million inhabitants has a different denominator. Both statistics can change when a country extends laboratory services beyond referral hospitals, even if the proportions within each hospital remain stable. The [documentation of testing coverage](https://github.com/owid/etl/blob/master/snapshots/antibiotics/2026-06-30/testing_coverage.zip.dvc) is therefore relevant to geographical comparisons.
+
+Our World in Data [documented a bulk export](https://github.com/owid/etl/blob/master/snapshots/antibiotics/2026-06-30/who_glass_by_antibiotic.zip.dvc) of aggregate statistics on 30 June 2026. The record cites WHO copyright and [terms of use](https://www.who.int/about/policies/terms-of-use). It establishes access to summary tables. We could not establish public access to the individual clinical records behind them.
+### National self-assessments
+WHO administers the annual [Tracking AMR Country Self-Assessment Survey (TrACSS)](https://new.amrcountryprogress.org/) on behalf of the four international organisations responsible for the survey. The partners are WHO, the Food and Agriculture Organization, the United Nations Environment Programme and the World Organisation for Animal Health. National authorities describe progress in implementing their action plans. A response about legislation, for example, records the existence of a legal provision. The extent to which it is enforced is a separate question.
+
+The unit here is a country’s answer to a question in a particular survey round. The number of responding countries can vary between questions and years. Treating a missing response as evidence that a regulation is absent would make regulation appear less common wherever reporting is incomplete. The [2024 survey record](https://github.com/owid/etl/blob/master/snapshots/antibiotics/2024-10-23/tracss.xlsx.dvc) documents a bulk spreadsheet under CC BY 4.0.
+### Antimicrobial use in animals
+Since 2015 the World Organisation for Animal Health has collected information on quantities of antimicrobials used in animals and the reasons for their use. Its [ANIMUSE interactive report](https://amu.woah.org/amu-system-portal/home) includes summaries in milligrams per kilogram of animal biomass. The [annual indicators](https://github.com/owid/etl/blob/master/etl/steps/data/garden/antibiotics/2024-10-23/animuse_year.meta.yml) distinguish estimates adjusted for incomplete reporting from those based on the reporting population alone. Both are already expressed relative to biomass.
+
+Changes in the countries contributing to a regional estimate can affect the reported trend. Even a well supported regional estimate gives no information about the exposure of the individual animal from which a sample was collected. The [record for the 2024 interactive report](https://github.com/owid/etl/blob/master/snapshots/antibiotics/2024-10-23/animuse_year.csv.dvc) documents an annual summary in CSV format under CC BY 4.0. This licence refers to that export. The terms for confidential national submissions cannot be inferred from it.
 ## Reference collections
 The value of a specialist reference collection often lies in the relationship between an identifier and its definition. Counting entries usually tells us more about curatorial practice than about the frequency of an observation in nature.
 
@@ -41,3 +57,37 @@ The [PlasmidSurfer project](https://github.com/SPREAD-Hackathon/PlasmidSurfer/tr
 [AntibioticDB](https://antibioticdb.com/AdbCompoundsForward) concerns the history of antibacterial compounds, including candidates whose development ended before approval. [Farrell et al. (2018)](https://doi.org/10.1093/jac/dky208) describe the original database. The [GARDP REVIVE entry](https://revive.gardp.org/antibioticdb/) refers to the same project. A development decision concerns a compound and its history. It says little about the susceptibility of an individual isolate. The original publication describes open access, but we could not confirm the current availability or licence of a complete export.
 
 We could not reliably associate the [Microbiome Bioactives portal](https://portal.microbiome-bioactives.org/) with a publication or a documented release. Its scope, terms of use and bulk availability remain unresolved. The distinction of interest here is whether a record describes a chemical entity, an experimental observation of bioactivity or a sample in which the compound was detected.
+## Two records of an epidemic
+[Dong, Du and Gardner (2020)](https://doi.org/10.1016/S1473-3099%2820%2930120-1) describe the Johns Hopkins University dashboard for COVID-19. The team stopped collecting and reporting global data on 10 March 2023. The [public archive](https://github.com/CSSEGISandData/COVID-19/tree/4360e50239b4eb6b22f3a1759323748f36752177) preserves the daily reports and time series as CSV files under CC BY 4.0. This is an example of a resource that remains available in bulk after updates have ceased.
+
+The distinction between the last observation and the date on which reporting ended can be checked from the header of the time series of confirmed cases. The Python example reads only that line from the response. The columns identify reporting dates. A date on the calendar need not correspond to the day on which a specimen was collected.
+
+```python
+import csv
+from datetime import datetime
+from urllib.request import urlopen
+
+base = "https://raw.githubusercontent.com/CSSEGISandData/COVID-19"
+revision = "4360e50239b4eb6b22f3a1759323748f36752177"
+folder = "csse_covid_19_data/csse_covid_19_time_series"
+file = "time_series_covid19_confirmed_global.csv"
+with urlopen(f"{base}/{revision}/{folder}/{file}", timeout=30) as response:
+    header = next(csv.reader([response.readline().decode("utf-8-sig")]))
+dates = [datetime.strptime(value, "%m/%d/%y").date() for value in header[4:]]
+print(min(dates), max(dates), len(dates))
+print("Calendar days without a column", (max(dates) - min(dates)).days + 1 - len(set(dates)))
+```
+
+There are 1,143 date columns from 22 January 2020 to 9 March 2023 inclusive. Every day in that interval has a column. This tells us nothing about the completeness of reporting within a particular country.
+
+[GISAID](https://gisaid.org/) preserves a different kind of record. The initiative began with influenza data and later extended to other viruses, including SARS-CoV-2. [Shu and McCauley (2017)](https://doi.org/10.2807/1560-7917.ES.2017.22.13.30494) describe the arrangements for sharing data and acknowledging contributors. Access is subject to registration and terms governing further distribution. A public visualisation derived from the collection does not confer permission to redistribute the underlying records. We could not establish a generally available unrestricted bulk export.
+
+The public [Nextstrain seasonal influenza project](https://github.com/nextstrain/seasonal-flu/tree/1cf0f4485cef3c7d2ef708d9de1e17e03ce93d97) illustrates the distinction between a source archive and the subset represented in a published phylogeny. [Hadfield et al. (2018)](https://doi.org/10.1093/bioinformatics/bty407) describe the wider project. In a comparison with surveillance reports the number of tips from a country depends on which specimens were sequenced, shared and retained for display. It cannot be read as a count of cases.
+## Repeated observations of an isolate
+For the bacterial catalogue the most useful information in these resources is often the relationship between a measurement and the specimen to which it refers. An isolate may have several observations in CABBAGE. The country in which it was collected may also appear in a GLASS report. Those records concern different populations and have different levels of geographical precision. A common country and year would be insufficient grounds to attribute a national statistic to an isolate.
+
+For **guenomu** the question is which observations represent distinct gene histories. Several laboratory measurements of one isolate do not create additional tips. Similarly, two curators assigning different names to the same protein do not provide independent gene trees. A catalogue that retains the original names and the links between them can account for disagreements in the literature without giving extra weight to a particular history.
+
+With **genefam-dist**, two studies can describe the same family under different names, or use the same name for groups with different membership. The first question about a difference between their tree signatures is whether the authors compared the same copies with the same reference trees. Resources such as ARGeement document one part of this correspondence. They do not establish that the same participants, isolates or loci were sampled.
+
+For comparison, the [ggtree authors](https://doi.org/10.1111/2041-210X.12628) describe displaying external observations alongside a phylogeny. A display of the number of independent studies contributing records for each taxon could reveal where an apparent concentration of observations reflects repeated reporting. It would also make the absence of measurements visible without assigning a phenotype to unobserved isolates.

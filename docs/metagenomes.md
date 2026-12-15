@@ -31,6 +31,20 @@ The same manual describes four levels of clustering for predicted proteins, incl
 An [independent inventory](https://github.com/inspirewind/awesome-mag/tree/de1ab0cbaa0ad7e9a260be6aeacb70cf5479dac5/sources/gcmeta) records public archives with metadata and checksums for both sets. It reports free academic access. A general licence to redistribute the archives remains unconfirmed. Two habitat catalogues may refer to overlapping studies, so their totals alone cannot establish how many independent samples they contribute.
 ### Genomes from Earth's Microbiomes
 The Joint Genome Institute's [GEM collection](https://portal.nersc.gov/GEM/) provides a smaller comparison across habitats. [Nayfach et al. (2021)](https://doi.org/10.1038/s41587-020-0718-6) reported 52,515 bacterial and archaeal MAGs. The [archive inventory](https://github.com/inspirewind/awesome-mag/tree/de1ab0cbaa0ad7e9a260be6aeacb70cf5479dac5/sources/gem) lists a 12.4 MB genome metadata table, with habitat and quality fields, alongside separate genome and predicted protein archives of about 40 GB and 27 GB respectively. These published file sizes make GEM a plausible source for a first comparison of environmental metadata on a laptop. They exclude the space needed to unpack files or store a catalogue. The inventory cites [release notes](https://portal.nersc.gov/GEM/README.md) permitting free use of the MAG collection. The original metagenomes remain subject to the institute's data use conditions.
+### Ocean Microbiomics Database
+The Sunagawa group publishes the [Ocean Microbiomics Database](https://omdb.microbiomics.io/about) (OMDB). [Paoli et al. (2022)](https://doi.org/10.1038/s41586-022-04862-3) describe an earlier catalogue from the group in their study of the global ocean microbiome. The figures here come from the [inventory of version 2.0](https://github.com/inspirewind/awesome-mag/tree/de1ab0cbaa0ad7e9a260be6aeacb70cf5479dac5/sources/omdb), released on 25 May 2025. It records 274,282 reconstructed genomes in 32,022 species-level groups from 12,260 georeferenced samples across 348 projects.
+
+The [release documentation](https://omdb.microbiomics.io/repository/ocean/suppl_info) describes a useful compromise for a laptop with limited storage. The compressed table of links occupies about 8 MB. The genome archive occupies about 1.5 TB. Each row of the table associates a genome with a sample and study and points to its assembly, annotations and predicted genes. The inventory reports public bulk access under CC BY 4.0. The table describes genomes, so a sample that yielded many genomes appears repeatedly. Its location would receive disproportionate weight if we treated every row as an independent visit to a sampling station.
+
+Both the nucleotide and amino acid catalogues contain 508,832,278 gene predictions before clustering. At the level labelled NR100, the corresponding counts are 325,384,975 and 249,518,434. Distinct coding sequences can specify identical proteins. The distinction matters if we want to preserve nucleotide variation for later work. Even a catalogue of identical proteins needs links back to the individual gene occurrences if we want to retain copy number.
+### Soil microbiomes
+[Ma et al. (2023)](https://doi.org/10.1038/s41467-023-43000-z) reconstructed 40,039 MAGs from 3,304 soil metagenomes across nine ecosystems for the Global Soil MAGs Project (SMAG). They grouped these genomes into 21,077 species-level bins. A species representative could describe some of the diversity missed by isolate collections, yet tell us little about how often a particular gene family occurs among members of that species.
+
+The [project maintainers](https://github.com/Caiyulu-818/SMAG) have discontinued downloads from the former SMAG website. They recommend the [Zenodo release](https://doi.org/10.5281/zenodo.8223844), which includes a multipart genome archive under CC BY 4.0. An [independent inspection](https://github.com/inspirewind/awesome-mag/blob/de1ab0cbaa0ad7e9a260be6aeacb70cf5479dac5/sources/smag/metadata.yaml) recorded 40,350 FASTA files in that archive. The origin of the difference from the published count remains unclear. The difference does not establish that the archive contains additional samples. Overlap with the soil catalogues in MGnify and gcMeta also remains to be quantified.
+### Rivers and their catchments
+For the Genome Resolved Open Watersheds database (GROWdb), [Borton et al. (2025)](https://doi.org/10.1038/s41586-024-08240-z) studied 163 samples from 106 North American river sites. They recovered 3,825 MAGs and retained 2,093 after grouping similar genomes at 99% identity. The [geospatial documentation](https://github.com/rossyndicate/GROWdb) distinguishes conditions at a sampling point from values estimated across the catchment. A watershed can encompass several sites. Treating a property of that watershed as an independent measurement at every site would exaggerate the replication available for studying environmental associations.
+
+The [GROWdb authors](https://github.com/jmikayla1991/Genome-Resolved-Open-Watersheds-database-GROWdb) link several studies. Two public Zenodo records under the same project DOI contain different material. The [North American release](https://doi.org/10.5281/zenodo.8173287) includes annotations and expression tables. The [global comparison](https://doi.org/10.5281/zenodo.11193259) contains an inventory and 5,986 representative freshwater MAGs. The latter count describes the comparison set, so adding it to the North American count would require checking which genomes the two sets share. The [archive inventory](https://github.com/inspirewind/awesome-mag/tree/de1ab0cbaa0ad7e9a260be6aeacb70cf5479dac5/sources/growdb) reports CC BY 4.0 for the data on Zenodo. The paper has separate publication terms.
 ### mOTUs
 The distinction between the mOTUs profiler and [mOTUs DB](https://motus-db.org/) is important here. The profiler uses ten single-copy marker genes. The database described by [Dmitrijeva et al. (2025)](https://doi.org/10.1093/nar/gkae1004) also provides access to the genomes behind those groups. The [version 4.0 inventory](https://github.com/inspirewind/awesome-mag/tree/de1ab0cbaa0ad7e9a260be6aeacb70cf5479dac5/sources/motus-db) reports about 3.75 million genomes and an archive of roughly 2.7 TB under CC BY 4.0. The [separate metadata table](https://sunagawalab.ethz.ch/share/MOTUS/motus-tool/v4.0.0a/downloads.html) includes representative status, study and environment. That table is considerably more practical for assessing coverage than a local copy of the entire archive.
 
@@ -52,3 +66,39 @@ GMGC is particularly relevant when we want to know whether a gene occurs across 
 [MicrobeAtlas](https://microbeatlas.org/) offers a complementary view based on small-subunit ribosomal RNA. [Rodrigues, Tackmann et al. (2025, preprint)](https://doi.org/10.1101/2025.07.18.665519) describe the database. The [bulk exports](https://microbeatlas.org/downloads/) include sample abundance tables for operational taxonomic units, as documented in a [reanalysis](https://github.com/sunyucourse/microbiome-LDG/tree/84af3d92cc128b32c78d65d592a08d7404882f53). These tables can reveal how unevenly habitats were sampled. The marker data cannot supply a pangenome. Redistribution terms for both sets of profiles remain unconfirmed.
 ## An unresolved marine record
 The supplied [Australian Ocean Data Network record](https://portal.aodn.org.au/search?uuid=5956fd44-f864-4811-9ec3-15499f1863c4) identifies a particular collection by UUID. We could not establish its title, publication, measurement type, bulk access or licence. The [Australian Microbiome Initiative](https://github.com/AusMicrobiome/admin) documents its relationship with the earlier Marine Microbes project and their acknowledgement requirements. This does not establish that either project produced the linked collection. The collection therefore remains unclassified.
+## Reading an environmental catalogue
+The [OMDB 2.0 inventory](https://github.com/inspirewind/awesome-mag/blob/de1ab0cbaa0ad7e9a260be6aeacb70cf5479dac5/sources/omdb/metadata.yaml) gives the number of entries in each version of the gene catalogue. The following Bash example reads just the catalogue names and counts. It relies on the layout of this particular edition of the inventory. It does not attempt to interpret arbitrary YAML.
+
+```bash
+set -o pipefail
+base=https://raw.githubusercontent.com/inspirewind/awesome-mag
+revision=de1ab0cbaa0ad7e9a260be6aeacb70cf5479dac5
+curl -fsS --max-time 30 "$base/$revision/sources/omdb/metadata.yaml" |
+  awk '$1 == "catalog:" {name = $2}
+       $1 == "entries:" && name ~ /_(NT|AA)_G_/ {
+         print name, $2
+         name = ""
+       }'
+```
+
+In the names below, NT refers to nucleotides and AA to amino acids. NR denotes a non-redundant collection at the stated threshold. The labels belong to OMDB. In particular, AA NR50 is not a set of UniRef50 identifiers.
+
+<figure class="comparison">
+<figcaption>Entries in the OMDB 2.0 gene catalogues</figcaption>
+<div style="--share: 100.000%"><span>Before clustering</span> <strong>508,832,278</strong></div>
+<div style="--share: 63.947%"><span>NT NR100</span> <strong>325,384,975</strong></div>
+<div style="--share: 20.251%"><span>NT NR95</span> <strong>103,044,829</strong></div>
+<div style="--share: 49.037%"><span>AA NR100</span> <strong>249,518,434</strong></div>
+<div style="--share: 5.672%"><span>AA NR50</span> <strong>28,862,112</strong></div>
+<div style="--share: 3.605%"><span>AA NR30</span> <strong>18,342,415</strong></div>
+</figure>
+
+The bars show entry counts relative to the same 508,832,278 predictions. NT and AA are separate classifications of those predictions. The difference between the two NR100 counts tells us how many fewer entries the protein catalogue contains. It does not count the number of genes absent from the samples. Original plot based on the [Sunagawa group’s OMDB 2.0](https://omdb.microbiomics.io/repository/ocean/suppl_info), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), using the release inventory cited above.
+## What could a habitat association mean?
+Suppose a family occurs more often in river samples than in marine samples. We could count the proportion of samples containing the family, the proportion of reconstructed genomes containing it, or the fraction of bacterial genera in which it was recorded. A large number of genomes from a single station affects these estimates differently. The catalogue would need the original sample associations even if we subsequently retain only one copy of an identical sequence.
+
+The distinction between samples and genomes is also critical to **guenomu**. The history of a family with reliable assignments to species may be informative about relationships among those species. For a family known only from unassigned contigs, a well documented habitat cannot take the place of a species label. The latter records are still informative about the geographical range of the family.
+
+With **genefam-dist** we could ask whether families described in several habitats agree about the same parts of a reference phylogeny. Families restricted to one habitat may also be restricted to one lineage. A comparison of their tree signals would then describe a change in the taxa represented as well as any change in evolutionary history. The contextual information in Metalog is useful here because two apparently distinct habitats may reflect different vocabularies used by the original investigators.
+
+[Lozupone and Knight (2005)](https://doi.org/10.1128/AEM.71.12.8228-8235.2005) introduced UniFrac to compare microbial communities in terms of the branch length unique to each community. This provides a use for the marker profiles discussed above when a suitable phylogeny and a correspondence between features and tips exist. Strong differences in community composition would offer one explanation for differences in gene frequencies. They would leave open whether the gene occurs in the same organisms at both sites.

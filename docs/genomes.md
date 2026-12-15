@@ -63,9 +63,67 @@ The [NCBI Datasets documentation](https://github.com/ncbi/datasets) and [O’Lea
 Representatives are useful when we want to describe the taxonomic breadth of a family. Restricting the catalogue to those representatives would discard variation within each species cluster and change the meaning of a frequency estimate. For a survey across genera, the full classification and the assembly to which each assignment applies are more informative than the representative tree alone.
 
 GTDB publishes [bulk releases](https://gtdb.ecogenomic.org/downloads) of the taxonomy, trees and genome metadata. Its [licensing statement](https://github.com/Ecogenomics/gtdb.ecogenomic.org/blob/a5b8555d9ee18ca1ef621df160a3ff94b210befc/pages/licenses.vue) specifies CC BY-SA 4.0 for the database and GPLv3 for GTDB-Tk. Attribution and share-alike obligations matter if we distribute an adapted taxonomy.
+### What would an isolate collection miss?
+![Proportion of taxa at each rank in GTDB R232 represented only by isolates, only by environmental genomes, or by both](https://raw.githubusercontent.com/Ecogenomics/gtdb.ecogenomic.org/a5b8555d9ee18ca1ef621df160a3ff94b210befc/assets/images/stats/r232/genome-category-per-rank-cvd.svg)
+
+*Sources of genomes in GTDB R232.* The GTDB team counts taxa at each rank, including both bacteria and archaea. Environmental genomes here comprise MAGs and single-amplified genomes. A phylum can contain both sources even when no individual species in it has been sampled by both routes. [Original figure and definitions](https://github.com/Ecogenomics/gtdb.ecogenomic.org/blob/a5b8555d9ee18ca1ef621df160a3ff94b210befc/pages/stats/r232.vue), GTDB, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), unchanged.
+
+In the right-hand panel roughly half the genomes are isolates. In the left-hand panel about four fifths of species clusters contain only environmental genomes. These observations are compatible because the number of genomes per species varies so much. An isolate collection can cover a large fraction of the genomes deposited in public databases while missing most of the species represented in GTDB.
+## Strains and their names
+A microbiologist may deposit the same strain in two culture collections. Each collection assigns a number, and researchers who later sequence material from either deposit may register their own samples. Counting collection numbers, strains or sequencing projects gives three legitimate answers to different questions. For a study of the geographical distribution of a family, the relevant event might be the original isolation, which happened only once.
+### StrainInfo
+[Lissin et al. (2025)](https://doi.org/10.1093/database/baaf059) describe how StrainInfo relates the designations of a microbial strain to its deposits in different collections. [The service originated in Belgium](https://github.com/LeibnizDSMZ/StrainInfo/blob/124a7189defff86671d3bdc2e3ebe52f0ee501e5/strinf/frontend/src/md/about/about.mdx) at BCCM/LMG. The German Collection of Microorganisms and Cell Cultures (DSMZ) now develops it. A strain has a persistent StrainInfo identifier and a DOI. The service retains [earlier versions of its records](https://github.com/LeibnizDSMZ/StrainInfo/blob/124a7189defff86671d3bdc2e3ebe52f0ee501e5/strinf/frontend/src/md/about/info.mdx) as curators add information.
+
+The [Human Intestinal Bacteria Collection](gut.md) illustrates the value of these links. The strain DOI connects deposits that would be difficult to recognise from the assembly accessions alone. Conversely, the fact that two assemblies refer to the same strain does not guarantee that they agree across the gene families of interest. The history of the deposits and the identity of the sequences answer different questions.
+
+DSMZ publishes StrainInfo strain data under [CC BY 4.0](https://github.com/LeibnizDSMZ/StrainInfo/blob/124a7189defff86671d3bdc2e3ebe52f0ee501e5/strinf/frontend/src/ts/constants/page/copy.ts). The site offers archives for individual strains. We could not establish whether a complete versioned export is available. The [list of contributing services](https://github.com/LeibnizDSMZ/StrainInfo/blob/124a7189defff86671d3bdc2e3ebe52f0ee501e5/strinf/frontend/src/md/about/services.mdx) includes BacDive and LPSN. Agreement among the three about a collection number may therefore have a single source.
+### BacDive
+In the Bacterial Diversity Metadatabase (BacDive), curators bring together descriptions of bacterial and archaeal strains from culture collections and the literature. [Reimer et al. (2022)](https://doi.org/10.1093/nar/gkab961) describe the range of phenotypic and environmental information attached to a strain. Where genome accessions are available, this material can complement the original description in BioSample.
+
+For ecological comparisons the distinction between the source of a strain and the conditions under which it was characterised matters. A reported laboratory observation can tell us something about the phenotype of a deposited strain even when little is known about its original habitat. Conversely, an isolation source may be recorded in the absence of any measurement of the trait of interest. The number of strains with both observations can be considerably smaller than the number with either one.
+
+The [BacDive documentation](https://github.com/LeibnizDSMZ/bacdive-api/tree/22c1f765646933a9cb27b77103bb90373f48bf0e) describes tabular exports of search results and access to multiple records through an API. Version 2 no longer requires registration. The [BacDive terms of use](https://bacdive.dsmz.de/about) still apply. A complete, freely redistributable copy was not established from the documentation.
+### LPSN
+The List of Prokaryotic names with Standing in Nomenclature (LPSN) records the publication and status of names, including their synonyms. [Parte et al. (2020)](https://doi.org/10.1099/ijsem.0.004332) describe the transfer of LPSN to DSMZ. A type strain anchors the application of a species name. It need not be typical of the variation in that species, and it may differ from the genome chosen to represent a GTDB cluster.
+
+This distinction affects historical comparisons. After a transfer to another genus, two authors may use different combinations of genus and species names for the same strain. If we count the genera in the original publications without considering the history of the names, a family can appear to have a wider distribution than the underlying records support. LPSN documents nomenclatural changes. The assignment of any particular genome to a taxon remains a separate judgement.
+
+The [LPSN API](https://github.com/LeibnizDSMZ/lpsn-api/tree/c15229e7d1a856bacbe7a8336739f77e79b87078) supports requests covering multiple records after free registration. The maintainers refer users to the [copyright notice](https://lpsn.dsmz.de/text/copyright) for reuse. We found no blanket permission in the API documentation to redistribute the entire list.
 ## Curated isolate records
 [PubMLST](https://pubmlst.org/) uses [BIGSdb](https://github.com/kjolley/BIGSdb) to keep isolate records and sequence definitions in related databases. [Jolley et al. (2018)](https://doi.org/10.12688/wellcomeopenres.14826.1) describe the transition from conventional multilocus sequence typing to genome-scale schemes. An isolate can have a typing profile without a whole genome. Even for a sequenced isolate, a numeric type has meaning only within its particular scheme. The maintainers document [authenticated batch access](https://github.com/kjolley/BIGSdb_downloader) to definitions and profiles for PubMLST and the Institut Pasteur collections. Access to protected isolate records depends on the database and the user's permissions.
 
 The [Bacterial and Viral Bioinformatics Resource Center](https://doi.org/10.1093/nar/gkac1003) (BV-BRC) incorporated PATRIC in the [2022 transition](https://github.com/BV-BRC/BV-BRC-Docs/blob/master/docroot/news/2022/20220816-bv-brc-patric-redirect.rst). Among its public holdings are reannotated genomes with [metadata](https://github.com/BV-BRC/BV-BRC-Docs/blob/master/docroot/quick_references/organisms_taxon/genome_metadata.md) about hosts and phenotypes. Records drawn from GenBank can recur here with more attributes. BV-BRC documents [bulk distribution by FTPS](https://github.com/BV-BRC/BV-BRC-Docs/blob/master/docroot/quick_references/ftp.rst). The existence of a public download service does not extend to private workspaces or imply a common licence for every contribution.
 
 [BacCurate](https://github.com/ELTEbioinformatics/BacCurate) addresses a narrower question. Its developers report coverage of about 1.5 million BioSample records from selected bacterial taxa in the 9 July 2026 snapshot. They standardise geographical information and dates by rules, but use a language model to help assign descriptions of the isolation source to a controlled vocabulary. Those assignments are interpretations of submitted text. For ecological work the original description remains important, particularly where the vocabulary merges distinct habitats. The authors point to a [separate data site](https://baccurate.org/). We could establish neither the terms for bulk reuse nor a primary paper from the software repository.
+## How large is a release?
+The [archive inventory bundled with the ATB client](https://github.com/AllTheBacteria/atb-cli/blob/cce6a82ac6b1a878cb3efb54aa760c74895cbfca/testdata/atb_agc_files.tsv) illustrates how easily two size estimates can refer to different things. This Bash example reads only the published list of files. It sums the supplied `size_mb` column and counts the rows with a checksum.
+
+```bash
+set -o pipefail
+base=https://raw.githubusercontent.com/AllTheBacteria/atb-cli
+revision=cce6a82ac6b1a878cb3efb54aa760c74895cbfca
+curl -fsS --max-time 45 "$base/$revision/testdata/atb_agc_files.tsv" |
+  LC_ALL=C awk -F '\t' '
+    NR == 1 { if ($5 != "md5" || $6 !~ /^size_mb/) exit 1; next }
+    { rows++; size += $6; if (length($5)) listed++ }
+    END {
+      if (!rows) exit 1
+      printf "%d files, %d checksums, %.2f MB\n", rows, listed, size
+    }'
+```
+
+We counted 1,268 files with as many checksum entries, totalling 102,384.77 MB in the units of the inventory. Those entries record the availability of checksums. We did not verify the contents of the archives. The filenames refer to the 2025-05 collection, whereas the 89 GB figure above concerns release 0.2. The two figures cannot tell us how much space a different compression method would save.
+## Which names belong on the tree?
+A strain may have different collection numbers, several assemblies and more than one published species name. In the catalogue we would keep these relationships separately. For a study of species history the unit represented at a tip of the species tree might be a named species or a GTDB cluster. The choice can affect the number of taxa even when the set of sequences stays fixed.
+
+![GTDB R232 species representatives with unchanged, newly supplied or differing names at each rank relative to NCBI](https://raw.githubusercontent.com/Ecogenomics/gtdb.ecogenomic.org/a5b8555d9ee18ca1ef621df160a3ff94b210befc/assets/images/stats/r232/ncbi-compare-species-cvd.svg)
+
+*Comparison of GTDB and NCBI names for species representatives.* GTDB calls the addition of a previously missing name a passive change and a different name an active change. A change of nomenclature need not alter a single branch. [GTDB R232, original definitions and figure](https://github.com/Ecogenomics/gtdb.ecogenomic.org/blob/a5b8555d9ee18ca1ef621df160a3ff94b210befc/pages/stats/r232.vue), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), unchanged.
+
+In the species column, most differences arise because GTDB supplies a name where NCBI had none. Treating every difference as a conflict between two assignments would therefore exaggerate the disagreement.
+
+For **guenomu**, the distinction matters at the point where each gene copy is associated with a species. The [current documentation](https://github.com/leomrtns/guenomu/blob/033bd1c94db14ef17e547c5f4d2ddc9305e919ac/README.md) describes a search for species names within tip labels, considering longer names first. A name embedded in an unrelated identifier can give an unintended assignment. A record of the intended correspondence between tips and taxa would let us distinguish an error in naming from disagreement between trees.
+
+With **genefam-dist**, a useful question is whether two published reference trees differ in the relationships they imply for the taxa represented in a family. A comparison between the GTDB classification and an NCBI name alone cannot answer this. Both references must express relationships among comparable tips. In particular, alternative names for the same strain should not occupy two positions in a comparison.
+
+For a visual account of the problem, [iTOL](https://doi.org/10.1093/nar/gkab301) supports annotations alongside an existing tree. Separate tracks for the assembly source and the status of the name would show where apparent disagreements coincide with the inclusion of environmental genomes or a change in nomenclature. The interpretation concerns the sampling of the tree, independently of the method used to infer it.

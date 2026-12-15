@@ -63,6 +63,14 @@ PanGBank can also [retain the source of each metadata value](https://github.com/
 *Paths through shared sequence blocks.* The pink block occurs in C and the purple block in A. A walk through the graph can include both, although none of the three genomes does. [PanGraph glossary](https://github.com/neherlab/pangraph/blob/c6c3c5df61743b0cd725d2024db6c6d1828fbb5b/docs/docs/glossary.md), © 2022 Neher Lab, [MIT licence](sources.md#upstream-licences), unchanged.
 
 Panaroo, [PanGraph](https://github.com/neherlab/pangraph) and [PGGB](https://github.com/pangenome/pggb) distribute their software under the MIT licence. The panX authors provide source code and browsable examples. Bulk reuse terms for the examples remain unclear.
+### PanMAN and Panmap
+[Walia et al. (2026)](https://doi.org/10.1038/s41588-025-02478-7) represent a pangenome as a network of trees in which the branches record inferred substitutions, insertions, deletions and structural rearrangements. They call this representation a *pangenome mutation-annotated network* (PanMAN). A single annotation on an ancestral branch can describe a change shared by thousands of descendants. This form of compression is of particular interest for the densely sampled species in [AllTheBacteria](genomes.md#storage-and-access).
+
+[Panmap (2026, preprint)](https://www.biorxiv.org/content/10.64898/2026.03.29.711974v2) places a sample in an existing PanMAN. The [authors](https://github.com/amkram/panmap/blob/1dbd2754e345a225386e7e54d15cdd8d3fd781a5/docs/index.md) describe how the software uses the closest reference for read alignment and variant calling in a single sample. For metagenomes, Panmap estimates haplotype abundances or assigns reads to nodes in the network.
+
+Two isolates can have the same closest reference yet differ in the number of copies of a gene. We would record the placement and the reference pangenome with the sample. For comparisons across the selected families, each locus would retain its own sequence identifier.
+
+The authors distribute the [PanMAN software](https://github.com/TurakhiaLab/PanMAN) under the [MIT licence](https://github.com/TurakhiaLab/PanMAN/blob/475d70bc608253bba3c86ef8d29a0947c56bb9ff/LICENSE) and [Panmap](https://github.com/amkram/panmap) under [GPLv3](https://github.com/amkram/panmap/blob/1dbd2754e345a225386e7e54d15cdd8d3fd781a5/LICENSE).
 ### Alignment and homology
 An edge in a family graph records adjacency. A sequence graph can encode a multiple alignment, which is a hypothesis about homology. Several incompatible alignments may preserve all the original sequences as paths.
 
@@ -98,6 +106,8 @@ Among assemblies shared with PanGBank we can compare how many families occur in 
 A second comparison concerns the persistent families alone and the wider set including shell and cloud families. The number of families containing the relevant taxa helps distinguish sparse coverage of a branch from conflict among trees.
 ### Comparing the signal of individual families
 **genefam-dist** can compare the distances from alternative trees for the same family to a common set of reference species trees. Where the authors held the copies and evolutionary model fixed, differences between estimates from alternative alignments indicate sensitivity to alignment choice.
+
+In Panmap the reference pangenome constrains the possible placements of a sample. One way to assess sensitivity to that choice would be to compare published gene trees for the same loci and samples under alternative reference pangenomes. **genefam-dist** could identify the families whose distances to a common set of species trees changed most. With **guenomu** we could compare support for the same clades across the two collections of gene trees.
 
 The [TreeSignal class](https://github.com/leomrtns/genefam-dist/blob/a49679cbc10c28843ddb285f3e58caa86466072b/python/treesignal/treesignal.py) makes the choice of scale explicit. The default divides distances by theoretical bounds. The software also distinguishes raw distances from a normalisation based on estimated probabilities. The [authors’ notes](https://github.com/leomrtns/genefam-dist/blob/a49679cbc10c28843ddb285f3e58caa86466072b/README.md) describe the extension of some distances to trees with several tips per species as experimental.
 

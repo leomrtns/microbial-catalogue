@@ -3,6 +3,8 @@ For a catalogue of roughly 20,000 gene families, the [AllTheBacteria assemblies 
 
 Two collections offer useful comparisons. [PanGBank](families.md#pangbank-and-ppanggolin) counts the families present in multiple copies in each assembly. [Microbiome Datahub](metagenomes.md#microbiome-datahub) links predicted proteins to environmental genomes and their habitats. Its authors list the links separately from the sequences, much as we envisage for the local catalogue.
 
+[Biosynthetic gene clusters](families.md#biosynthetic-gene-clusters) describe the physical neighbourhood of individual gene copies. [ATB](genomes.md#gecco-predictions) reports predicted regions for the two batches covered by our Bakta archives. [MIBiG](specialist.md#mibig-and-compound-activity) links experimentally characterised clusters to compounds and published measurements of their activity.
+
 For a broader survey of habitats, [Logan](logan.md) extends coverage to mixed samples in which the organism contributing a gene may be unknown. The [gut catalogues](gut.md) provide more precise information about host and sampling site. For isolates with clinical measurements, the [EMBL-EBI AMR Portal](specialist.md) also records how laboratories interpreted their observations.
 
 We consider only sources available without personal credentials. Each entry gives the terms for the relevant files where we could establish them. We exclude products with restricted reuse and flag those whose terms remain unclear.

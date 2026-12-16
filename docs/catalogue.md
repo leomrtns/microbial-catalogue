@@ -12,8 +12,16 @@ The unit we count therefore belongs in the study definition. Keep the original p
 | Each annotated occurrence and its position on the original contig, including strand | Decide whether two recorded neighbours have sufficient support for the comparison |
 | Distinct identifiers for coding DNA and protein sequences, with a link to every occurrence | Compare nucleotide or amino acid identity |
 | Reported family assignments and the evidence for each, including uncertain assignments | Choose a family definition and the set of families relevant to the question |
+| [Biosynthetic regions](families.md#biosynthetic-gene-clusters), their boundaries and the individual loci they overlap | Compare physical neighbourhoods among isolates that share a family profile |
+| [Published links between clusters and products](specialist.md#mibig-and-compound-activity) and the source of each assay | Count characterised clusters, compounds or observations on a particular test system |
 
 The [metadata workflow](catalogue.md#local-workflow) implements the administrative part of this design. The occurrence and sequence tables remain proposed. Keeping all the source observations is compatible with storing repeated sequences once. The unresolved storage question is how much additional sequence material we should keep locally alongside the compressed assemblies to make frequent family queries affordable.
+### Recording biosynthetic regions
+Keep the existing metadata table at one row per assembly. The first extension would store [GECCO processing outcomes](genomes.md#gecco-predictions) and the published region summaries in two separate tables. Together, a record of successful processing and a complete set of summaries let us distinguish zero predictions from missing results. Both tables can refer to the existing assembly identifiers without duplicating genome sequences.
+
+Give each prediction an identifier local to its source and release. Retain the original assembly, contig and coordinates, including the coordinate convention and any indication of incomplete boundaries. When gene occurrences become available, link regions to occurrences in a separate table. A locus can overlap more than one prediction, and the same region may have several classifications. Keep the original predictions even when a region cannot be matched to a Bakta locus.
+
+For a study of family prevalence by hospital, count each eligible isolate once per family before linking the results to products or publications. Otherwise a well-studied cluster with several known products can give one isolate more weight than another with an equally informative genome.
 ## ATB releases are additive
 The [AllTheBacteria release and analysis tables](https://github.com/AllTheBacteria/ATB_website/blob/fbafcd83708512df6c1d778021ec02a3d6c11bf7/src/content/docs/docs/overview.md) distinguish new assemblies from analyses available for those assemblies. The following figures refer to the bacterial collection in that source.
 

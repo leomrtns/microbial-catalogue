@@ -3,3 +3,4 @@ __pycache__/
 ena_*.parquet
 metadata-preview.csv
 metadata-summary.json
+local/

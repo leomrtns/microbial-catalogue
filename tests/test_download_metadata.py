@@ -40,15 +40,16 @@ class MetadataDownloads(unittest.TestCase):
             patch("pilot.download_metadata.urllib.request.build_opener")
         ).return_value.open
         path = Path(tmp.name) / "test-only.parquet"
+        # Exercise transfer and the preview projection with published fields.
+        # The ordinal stands in for the private key only in this transport test.
+        source = Path(__file__).with_name("data") / "dated_records.csv"
         with duckdb.connect() as db:
             db.execute("""
                 COPY (
-                    SELECT 'private-id' AS run_accession, 'not for preview' AS notes, *
-                    FROM (VALUES (' ', '2020'), ('A, B', '2021-05'),
-                                 ('test', '2022-10-01'), ('test', 'uncertain'), (NULL, NULL))
-                         AS cases(country, collection_date)
-                ) TO ? (FORMAT PARQUET)
-            """, [str(path)])
+                    SELECT record_id AS run_accession, hq_filter, country, collection_date
+                    FROM read_csv($source, all_varchar = true)
+                ) TO $dest (FORMAT PARQUET)
+            """, {"source": str(source), "dest": str(path)})
         self.content = path.read_bytes()
 
     def test_download_summary_and_offline_preview(self):
@@ -56,23 +57,25 @@ class MetadataDownloads(unittest.TestCase):
         metadata.collect(self.folder, self.keys[:1])
         self.assertEqual((self.folder / self.name).read_bytes(), self.content)
         report = (self.folder / metadata.REPORT).read_text()
-        self.assertNotIn("private-id", report)
+        self.assertNotIn("Netherlands", report)
         self.assertFalse((self.folder / metadata.PREVIEW).exists())
         info = json.loads(report)["files"][self.name]
         self.assertEqual(info["sha256"], hashlib.sha256(self.content).hexdigest())
-        self.assertEqual(info["rows"], 5)
-        self.assertEqual(info["country_and_date"], 3)
-        self.assertEqual(info["date_formats"], dict(year=1, month=1, day=1, other=1))
+        self.assertEqual(info["rows"], 2004)
+        self.assertEqual(info["country_and_date"], 258)
+        self.assertEqual(info["date_formats"], dict(year=200, month=2, day=27, other=29))
         self.assertIsNone(info["nonblank"]["host"])
         metadata.collect(self.folder, self.keys[:1], offline=True, preview=True)
         self.http.assert_called_once()
         with (self.folder / metadata.PREVIEW).open(newline="") as stream:
             rows = list(csv.DictReader(stream))
-        self.assertEqual(len(rows), 5)
-        self.assertEqual(rows[1]["country"], "A, B")
-        self.assertEqual(rows[1]["collection_date"], "2021-05")
-        self.assertNotIn("private-id", str(rows))
-        self.assertNotIn("not for preview", str(rows))
+        self.assertEqual(len(rows), 50)
+        self.assertEqual(rows[0]["country"], "Netherlands")
+        self.assertEqual(rows[0]["collection_date"], "2006/2012")
+        self.assertEqual(rows[1]["collection_date"], "")
+        self.assertNotIn("run_accession", rows[0])
+        self.assertNotIn("hq_filter", rows[0])
+        self.assertNotIn("CHECKM2_MAX_CONTAM", str(rows))
 
     def test_denial_stops_and_restart_reuses_completed_files(self):
         denied = HTTPError("https://example.invalid/", 403, "Forbidden", {}, None)

@@ -1,5 +1,5 @@
 # Microbial Catalogue
-The [catalogue handover and workflow](catalogue.md) describes one local collection for healthcare studies. The pilot combines cumulative ATB metadata, reuses completed partitions and records the provenance of existing PanMAN archives.
+The [catalogue handover and workflow](catalogue.md) describes one local collection for healthcare studies. The [expanded pilot](catalogue.md#reproduce-the-linked-tables) stores ATB metadata, GTDB classifications and published MITE links to MIBiG in separate Parquet tables. It reuses completed partitions and records the provenance of existing PanMAN archives.
 
 The [review of microbial databases](databases.md) compares sources for a gene catalogue that preserves variation among bacterial isolates. It includes [country and year coverage in AllTheBacteria](databases.md#country-and-collection-year-in-atb), the [storage requirements of Logan50](logan.md) and a comparison of [pangenomes and gene families](families.md).
 
@@ -19,4 +19,4 @@ Preview IDs describe row positions in a file. They cannot establish whether two 
 ### Trace a result
 Each [snapshot](snapshots.md) includes a JSON manifest with the source filename, import time, checksums and counts. Keep the source details with the snapshot. The [source guide](sources.md) explains the difference between release dates and metadata retrieval dates.
 ### Current scope
-The pilot covers administrative metadata and provenance. It does not read Bakta JSON or FASTA archives, identify duplicate genomes, or generate a gene-family catalogue.
+The [results](results.md#linked-metadata) cover public metadata and cross-references. The pilot can validate tables of occurrence and region identifiers supplied separately. Reading Bakta annotations and establishing identity across the chosen gene families remain future work.

@@ -1,5 +1,5 @@
 # Run the pilot
-Start with a few rows from an actual metadata export. The pilot requires a source file. It can run offline once you have installed DuckDB and obtained the CSV.
+To repeat the published study, [build the linked tables](catalogue.md#reproduce-the-linked-tables) after installing DuckDB. For a smaller pilot, start with a few rows from an actual metadata export. The pilot can run offline once the source files are available.
 ## Install
 Use Python 3.11 or newer on Linux. Run these commands in the repository root. The directory `.venv` keeps the pilot’s dependencies separate from the system installation. Activation selects the copy of Python in that directory for the current shell.
 

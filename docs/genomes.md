@@ -71,6 +71,7 @@ The [SRA registry](https://github.com/awslabs/open-data-registry/blob/9e80aa3440
 The representative tree describes the spread of species clusters across the phylogeny. The full classification retains the assignments for other members of each cluster, which matter when we want to describe variation within a species.
 
 GTDB offers [bulk releases](https://gtdb.ecogenomic.org/downloads) of the taxonomy, trees and genome metadata through [public mirrors](https://github.com/Ecogenomics/gtdb.ecogenomic.org/blob/a5b8555d9ee18ca1ef621df160a3ff94b210befc/pages/downloads.vue) without registration. Its [licensing statement](https://github.com/Ecogenomics/gtdb.ecogenomic.org/blob/a5b8555d9ee18ca1ef621df160a3ff94b210befc/pages/licenses.vue) specifies CC BY-SA 4.0 for the database and GPLv3 for GTDB-Tk.
+The [MultiTax table](https://github.com/pirovc/multitax/tree/5abbccd81a7b3f2d53e54999e28e7e438ca14e73/data/gtdb) pairs each GTDB lineage with an NCBI taxon identifier and indicates which genome represents the species. Our [local copy of R232](results.md#linked-metadata) retains all four fields. MultiTax removes the database prefix and version from the assembly accession. Matching a record to an ATB sample would require a separate accession mapping.
 ### Taxa represented only by environmental genomes
 ![Proportion of taxa at each rank in GTDB R232 represented only by isolates, only by environmental genomes, or by both](figures/gtdb-r232-genome-category-per-rank.svg)
 

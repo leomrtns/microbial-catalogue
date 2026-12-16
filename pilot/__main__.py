@@ -20,7 +20,7 @@ def main():
     diff = commands.add_parser("compare", help="compare two snapshots by record ID")
     diff.add_argument("before", type=Path)
     diff.add_argument("after", type=Path)
-    build = commands.add_parser("collect", help="assemble cumulative metadata and register PanMAN files")
+    build = commands.add_parser("collect", help="assemble ATB metadata, linked tables and PanMAN files")
     build.add_argument("plan", type=Path, help="TOML description of local inputs")
     build.add_argument("output", type=Path, help="persistent local catalogue directory")
     build.add_argument("--verify", action="store_true", help="rehash even unchanged PanMAN files")

@@ -1,0 +1,21 @@
+{
+  "published": true,
+  "releases": [
+    "r0.2",
+    "2024-08"
+  ],
+  "records": 2440377,
+  "parts_built": 1,
+  "parts_reused": 0,
+  "archives_hashed": 0,
+  "archives_reused": 0,
+  "tables_built": 5,
+  "tables_reused": 0,
+  "table_rows": {
+    "atb_hq": 2346079,
+    "gtdb_r232": 901341,
+    "mite_entries": 563,
+    "mibig_links": 357,
+    "link_references": 529
+  }
+}

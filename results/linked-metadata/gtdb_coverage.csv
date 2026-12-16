@@ -1,0 +1,4 @@
+domain,accessions,lineages,singletons,unexpected_representative_count,multiple_taxid_lineages,accessions_in_multiple_taxid_lineages
+d__Archaea,22343,10122,7109,0,1811,10904
+d__Bacteria,878998,189801,132188,0,38327,679582
+Total,901341,199923,139297,0,40138,690486

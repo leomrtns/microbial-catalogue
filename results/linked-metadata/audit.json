@@ -1,0 +1,26 @@
+{
+  "records": {
+    "rows": 2440377,
+    "mismatches": 0
+  },
+  "atb_hq": {
+    "rows": 2346079,
+    "mismatches": 0
+  },
+  "gtdb_r232": {
+    "rows": 901341,
+    "mismatches": 0
+  },
+  "mite_entries": {
+    "rows": 563,
+    "mismatches": 0
+  },
+  "mibig_links": {
+    "rows": 357,
+    "mismatches": 0
+  },
+  "link_references": {
+    "rows": 529,
+    "mismatches": 0
+  }
+}

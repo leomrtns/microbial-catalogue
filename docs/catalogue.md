@@ -15,11 +15,21 @@ The unit we count therefore belongs in the study definition. Keep the original p
 | [Biosynthetic regions](families.md#biosynthetic-gene-clusters), their boundaries and the individual loci they overlap | Compare physical neighbourhoods among isolates that share a family profile |
 | [Published links between clusters and products](specialist.md#mibig-and-compound-activity) and the source of each assay | Count characterised clusters, compounds or observations on a particular test system |
 
-The [metadata workflow](catalogue.md#local-workflow) implements the administrative part of this design. The occurrence and sequence tables remain proposed. Keeping all the source observations is compatible with storing repeated sequences once. The unresolved storage question is how much additional sequence material we should keep locally alongside the compressed assemblies to make frequent family queries affordable.
+The [metadata workflow](catalogue.md#local-workflow) implements the administrative part of this design. It accepts existing occurrence identifiers. Importing Bakta annotations and storing distinct sequences remain future work. Keeping all the source observations is compatible with storing repeated sequences once. The unresolved storage question is how much additional sequence material we should keep locally alongside the compressed assemblies to make frequent family queries affordable.
 ### Recording biosynthetic regions
-Keep the existing metadata table at one row per assembly. The first extension would store [GECCO processing outcomes](genomes.md#gecco-predictions) and the published region summaries in two separate tables. Together, a record of successful processing and a complete set of summaries let us distinguish zero predictions from missing results. Both tables can refer to the existing assembly identifiers without duplicating genome sequences.
+The pilot keeps one row per assembly in `records`. Five optional [tables](catalogue.md#adding-tables) accept existing identifiers and evidence. The importer supplies the keys below when it recognises the table name. Each input represents one source and release. The [published study](results.md#linked-metadata) tests the same relationship checks on MITE citations. We have yet to verify the original [GECCO exports](genomes.md#gecco-predictions).
 
-Give each prediction an identifier local to its source and release. Retain the original assembly, contig and coordinates, including the coordinate convention and any indication of incomplete boundaries. When gene occurrences become available, link regions to occurrences in a separate table. A locus can overlap more than one prediction, and the same region may have several classifications. Keep the original predictions even when a region cannot be matched to a Bakta locus.
+| Table | Unique combination of columns | Evidence retained |
+| --- | --- | --- |
+| `region_status` | `record_id` | Processing outcome in the required `status` column, linked to an ATB assembly |
+| `regions` | `record_id`, `region_id` | A reported region on a successfully processed assembly |
+| `occurrences` | `record_id`, `locus_id` | One annotated locus on the original assembly |
+| `region_loci` | `record_id`, `region_id`, `locus_id` | A reported link to a locus on the same assembly |
+| `cluster_products` | `mibig_id`, `product_id`, `reference_id` | A publication supporting a curated association between a cluster and a product |
+
+With both region tables present, `region_counts` reports `predicted_regions` for each ATB record. The view assigns zero only to records with `PASS` and no region in the supplied summaries. A failed or absent status gives a null count. A prediction for an assembly without a successful status stops publication. Supply the complete summaries for the processing run and give their expected `rows` in the plan. A digest and a matching count verify the supplied file. Establishing that it covers the whole run depends on the source documentation.
+
+Give each prediction an identifier local to its source and release. Retain the original assembly, contig and coordinates, including the coordinate convention and any indication of incomplete boundaries. Store each reported association separately in `region_loci`. A locus can overlap more than one prediction, and the same region may have several classifications. Keep the original predictions even when a region cannot be matched to a Bakta locus.
 
 For a study of family prevalence by hospital, count each eligible isolate once per family before linking the results to products or publications. Otherwise a well-studied cluster with several known products can give one isolate more weight than another with an equally informative genome.
 ## ATB releases are additive
@@ -57,9 +67,43 @@ For a future storage comparison, the useful measurements are the total bytes ret
 
 Evolutionary compression of individual families remains a hypothesis. A short gene leaves little sequence to compress once identical strings share an identifier. Tree topology, labels and changes along branches all take space. Long families with many copies across diverse genomes would be a more informative comparison, although extensive divergence can also increase the number of changes to store. The appropriate baseline is the compressed set of distinct sequences with the same occurrence records in both representations.
 ## Local workflow
-The Linux command `python -m pilot collect` imports local administrative metadata into Parquet and inventories existing PanMAN archives. It treats each archive as an opaque file. A registry entry documents who supplied it, its declared scope and the bytes we have. It makes no assertion that a particular assembly occurs in that file. The workflow does not build, decode or query a PanMAN.
+The Linux command `python -m pilot collect` imports local metadata and linked tables into Parquet and inventories existing PanMAN archives. It treats each archive as an opaque file. A registry entry documents who supplied it, its declared scope and the bytes we have. It makes no assertion that a particular assembly occurs in that file. The workflow does not build, decode or query a PanMAN.
 
 For this stage the dependency is simple. Each metadata input produces an independent partition. The published catalogue lists the partitions that belong together. Python and DuckDB are sufficient, and the records of completed work live beside the outputs, so resuming a build is independent of a workflow engine’s run history.
+### Reproduce the linked tables
+After [installing the pilot](quickstart.md#install), run the following command in the repository root. The [study plan](https://github.com/leomrtns/microbial-catalogue/blob/main/pilot/expanded.toml) identifies each source and the SHA-256 digest of its input. The command fetches missing files from the cited GitHub revisions into `../atb-metadata` and `../pilot-expansion`, builds the catalogue twice to check reuse and writes a new report.
+
+```sh
+# Keep the reusable catalogue separate from the report for this run.
+# Compare every saved value with the delimited source using a second reader.
+python -m pilot.expanded ../linked-catalogue ../linked-report --download --audit
+```
+
+After the first download, omit `--download` to run offline. A subsequent report requires a new destination. Keep the catalogue directory to reuse the partitions. Omit `--audit` for routine use or set `--scratch` to an existing directory on the internal drive. The fixed study refuses to supersede a different set of ATB inputs. The original [ATB workflow](catalogue.md#run-with-the-published-metadata) remains available separately.
+
+To count the MIBiG accessions associated with each group of MITE entries, query the links directly. Joining every reference first would give more rows to associations with several citations. A left join retains entries whose source lists no link.
+
+```python
+from pilot.collection import open_collection
+
+# Open the saved Parquet tables without reading the downloaded files again.
+with open_collection("../linked-catalogue") as db:
+    # Count distinct identifiers on both sides of the relationship.
+    print(db.execute("""
+        SELECT status, count(DISTINCT e.mite_id) AS entries,
+               count(DISTINCT l.mibig_id) AS linked_clusters
+        FROM mite_entries e LEFT JOIN mibig_links l USING (mite_id)
+        GROUP BY status ORDER BY status
+    """).fetchall())
+```
+
+The two groups share some MIBiG accessions. The [coverage report](results.md#linked-metadata) counts those accessions once across both groups.
+### Adding tables
+A `[[table]]` entry in a collection plan declares a unique `name`, a local `file`, its `source` and the expected `sha256`. Supply a `key` listing the columns that uniquely identify a row, except for the five [predefined tables](catalogue.md#recording-biosynthetic-regions). For each reference, `columns` must match the complete key of the parent `table` in order. The expanded plan uses the pair `mibig_id` and `mite_id` to identify the association supported by each citation. Either identifier alone would lose that specificity.
+
+The importer reads CSV and TSV files, optionally compressed with gzip. It preserves fields as text and maps empty cells to null. For a headerless file, list every column in `columns` in source order. Use lowercase names beginning with a letter, followed by letters, digits or underscores. Set `rows` to check a published count. An empty table requires `rows = 0`. The importer rejects missing keys, repeated keys and unmatched references. Even after publication, the original files remain separate from the saved Parquet tables.
+
+A restart verifies the digests of both input and saved files. Each published table retains its name and source. To retain multiple editions of a supplementary table, use distinct names with explicit keys. Keep a separate catalogue directory for changes to a predefined table. The corresponding [source notes](sources.md#linked-tables) describe which outputs can be shared.
 ### Run with the published metadata
 Follow the [installation instructions](quickstart.md#install) for Python 3.11 or later and DuckDB. Run the following commands in the repository root with the virtual environment active. The supplied [TOML plan](https://github.com/leomrtns/microbial-catalogue/blob/main/pilot/atb.toml) expects the compressed table in `../atb-metadata`. This download contains the combined metadata only. The plan pins the SHA-256 digest of the 12,121,411-byte source.
 

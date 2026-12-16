@@ -1,0 +1,58 @@
+# Public metadata from the Forde group. Paths are relative to this plan.
+# The source already combines the base and the first increment.
+[[metadata]]
+releases = ["r0.2", "2024-08"]
+file = "../../atb-metadata/atb202408_metadata.tsv.gz"
+source = "https://github.com/FordeGenomics/Metadata_AllTheBacteria/tree/0776371a03c1765caaa49e430f58771c755a2732/202408"
+sha256 = "d0536b2fa27b313d1198c9ce8bc039ec159de0da2089e69d3aa13375086b29df"
+
+# The authors' high-quality subset is a check on the original flags.
+# Its records must already exist in the first table.
+[[table]]
+name = "atb_hq"
+file = "../../pilot-expansion/atb202408_metadata.hq.tsv.gz"
+source = "https://github.com/FordeGenomics/Metadata_AllTheBacteria/blob/0776371a03c1765caaa49e430f58771c755a2732/202408/output/atb202408_metadata.hq.tsv.gz"
+sha256 = "d30cba27d284e44ad6a861304be32ec4778f8727740c1fa85a8abaed54ff8387"
+rows = 2346079
+key = ["genome"]
+references = [{columns = ["genome"], table = "records"}]
+
+# MultiTax shortens assembly accessions. These IDs have no implied ATB match.
+# This compressed TSV has no header, so declare the four fields in source order.
+[[table]]
+name = "gtdb_r232"
+file = "../../pilot-expansion/232_acc_rep_lin_ncbi.tsv.gz"
+source = "https://github.com/pirovc/multitax/tree/5abbccd81a7b3f2d53e54999e28e7e438ca14e73/data/gtdb"
+sha256 = "7c3f8020d228b39cb104adaed4e87e17878791171bbacaf7789abe17660a54a7"
+columns = ["accession", "representative", "lineage", "ncbi_taxid"]
+rows = 901341
+key = ["accession"]
+
+# Identifiers and citations from MITE 1.33. Keep even entries with no match.
+[[table]]
+name = "mite_entries"
+file = "../../pilot-expansion/mite-1.33/mite_entries.csv"
+source = "https://github.com/mite-standard/mite_data/blob/5efda2149582c700da6ce68b05282c428bbb7018/mite_data/metadata/summary.csv"
+sha256 = "98dcb6627540cdf599a35524bdb31badc7a21d651a0676b25e72f86e61002116"
+rows = 563
+key = ["mite_id"]
+
+# MITE specifies MIBiG 4.0.1 as the reference for these links.
+[[table]]
+name = "mibig_links"
+file = "../../pilot-expansion/mite-1.33/mibig_links.csv"
+source = "https://github.com/mite-standard/mite_data/blob/5efda2149582c700da6ce68b05282c428bbb7018/mite_data/metadata/metadata_mibig.json"
+sha256 = "e862dde5602e046c48aa7c0e053707dff949610acb66e8bd3389ee135d0f7a83"
+rows = 357
+key = ["mibig_id", "mite_id"]
+references = [{columns = ["mite_id"], table = "mite_entries"}]
+
+# A citation belongs to a particular pair. Several citations may support it.
+[[table]]
+name = "link_references"
+file = "../../pilot-expansion/mite-1.33/link_references.csv"
+source = "https://github.com/mite-standard/mite_data/blob/5efda2149582c700da6ce68b05282c428bbb7018/mite_data/metadata/metadata_mibig.json"
+sha256 = "a5483d70f541692030fb06a80c4af7b32405599c8dda0d1d5a2e1c505f18ce37"
+rows = 529
+key = ["mibig_id", "mite_id", "reference_id"]
+references = [{columns = ["mibig_id", "mite_id"], table = "mibig_links"}]

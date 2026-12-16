@@ -1,0 +1,90 @@
+{
+  "duckdb": "1.5.6",
+  "python": "3.12.14",
+  "plan_sha256": "32d33c4adbfb42bb6642bf512aacaa9725c24b355ca445848ebea5cc2ce32fc7",
+  "mite_sources": {
+    "mite-summary.csv": "fbe268dc42f5bce6b5ca3e2dd9f7731c612ae9c4b97e8e0935f986612c7d2bfa",
+    "metadata_mibig.json": "dc4c1f08d8f0d38d626394b57c539b670729e1670c36d3077f786c44b008a663",
+    "mibigver.json": "4f2f01b1ce097c6d3b24abfb76e6531f672723780b34db4e241676df7287cc44"
+  },
+  "partitions": {
+    "records": {
+      "source": "https://github.com/FordeGenomics/Metadata_AllTheBacteria/tree/0776371a03c1765caaa49e430f58771c755a2732/202408",
+      "sha256": "d0536b2fa27b313d1198c9ce8bc039ec159de0da2089e69d3aa13375086b29df",
+      "rows": 2440377,
+      "parquet_sha256": "2988160b143e2c3c83551c65105b186ba0ee61545e8035ab4f4886aab3e283af"
+    },
+    "atb_hq": {
+      "source": "https://github.com/FordeGenomics/Metadata_AllTheBacteria/blob/0776371a03c1765caaa49e430f58771c755a2732/202408/output/atb202408_metadata.hq.tsv.gz",
+      "sha256": "d30cba27d284e44ad6a861304be32ec4778f8727740c1fa85a8abaed54ff8387",
+      "rows": 2346079,
+      "parquet_sha256": "a09e58cc4125d111d14cea38cbcd7892bb0ba86b70df6cc10abc811f3f7b74fe"
+    },
+    "gtdb_r232": {
+      "source": "https://github.com/pirovc/multitax/tree/5abbccd81a7b3f2d53e54999e28e7e438ca14e73/data/gtdb",
+      "sha256": "7c3f8020d228b39cb104adaed4e87e17878791171bbacaf7789abe17660a54a7",
+      "rows": 901341,
+      "parquet_sha256": "95ba3903c84473644451666baa1364f26186210882ce0b1b70d155de537dd271"
+    },
+    "mite_entries": {
+      "source": "https://github.com/mite-standard/mite_data/blob/5efda2149582c700da6ce68b05282c428bbb7018/mite_data/metadata/summary.csv",
+      "sha256": "98dcb6627540cdf599a35524bdb31badc7a21d651a0676b25e72f86e61002116",
+      "rows": 563,
+      "parquet_sha256": "72163740456a70e30317ab3155f839c2f5b14832a1f8cadf9eb35b3716c03894"
+    },
+    "mibig_links": {
+      "source": "https://github.com/mite-standard/mite_data/blob/5efda2149582c700da6ce68b05282c428bbb7018/mite_data/metadata/metadata_mibig.json",
+      "sha256": "e862dde5602e046c48aa7c0e053707dff949610acb66e8bd3389ee135d0f7a83",
+      "rows": 357,
+      "parquet_sha256": "967bb37ac75cd6a1e6c0ed02e6af2c989893beacd41b0400a3e8f40de8758296"
+    },
+    "link_references": {
+      "source": "https://github.com/mite-standard/mite_data/blob/5efda2149582c700da6ce68b05282c428bbb7018/mite_data/metadata/metadata_mibig.json",
+      "sha256": "a5483d70f541692030fb06a80c4af7b32405599c8dda0d1d5a2e1c505f18ce37",
+      "rows": 529,
+      "parquet_sha256": "185b6d49ad53bfc9a0a53c62b5568b12f4b35323ae41d8c3093ca8367f6fc4a8"
+    }
+  },
+  "files": {
+    "atb_quality.csv": {
+      "bytes": 130,
+      "sha256": "578d6798cd4e0cbe197a0675f4359a6491e231d438da314dc389ae4c6af9b6f8"
+    },
+    "audit.json": {
+      "bytes": 374,
+      "sha256": "90bdd67c94e88db0177766c0c0ac75075e4505a5be1e4e5ecd8ce33029f8ab28"
+    },
+    "gtdb_coverage.csv": {
+      "bytes": 263,
+      "sha256": "6e31aaefd6ebab7768f04131e8ba9d38cffca3bb9f8c9b2fca4a244c52ef501c"
+    },
+    "gtdb_r232.parquet": {
+      "bytes": 22336954,
+      "sha256": "95ba3903c84473644451666baa1364f26186210882ce0b1b70d155de537dd271"
+    },
+    "initial.json": {
+      "bytes": 372,
+      "sha256": "1bea123432db5d8cf962553501c7a93dce259595b22fa4af3d099b626657e7bf"
+    },
+    "link_references.csv": {
+      "bytes": 46000,
+      "sha256": "a5483d70f541692030fb06a80c4af7b32405599c8dda0d1d5a2e1c505f18ce37"
+    },
+    "mibig_links.csv": {
+      "bytes": 8228,
+      "sha256": "e862dde5602e046c48aa7c0e053707dff949610acb66e8bd3389ee135d0f7a83"
+    },
+    "mite_coverage.csv": {
+      "bytes": 219,
+      "sha256": "1276ff9c654a80359bd738be7835843bc8b9f2ef394d71d22b7a5d0af67bb82e"
+    },
+    "mite_entries.csv": {
+      "bytes": 10729,
+      "sha256": "98dcb6627540cdf599a35524bdb31badc7a21d651a0676b25e72f86e61002116"
+    },
+    "restart.json": {
+      "bytes": 373,
+      "sha256": "bde2d07d2df841b3a996f1dd10a36304832b5b6d4b8afc25752e8780874c8321"
+    }
+  }
+}

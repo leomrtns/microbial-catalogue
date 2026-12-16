@@ -3,7 +3,6 @@
 import csv
 import fcntl
 import gzip
-import hashlib
 import json
 import tempfile
 import tomllib
@@ -11,6 +10,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from .catalogue import _check_source, _session, snapshot
+from .tables import check_references, check_tables, import_table, region_counts, sha256 as _sha256
 
 
 # Extend this list only after checking that a release adds new assembly IDs.
@@ -19,17 +19,14 @@ RELEASES = ("r0.2", "2024-08", "2025-05")
 FORMAT = "metadata-v1"
 
 
-def _sha256(path):
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
-
-
 def _read_plan(plan):
     """Check coverage before doing any work on the external disk."""
     with plan.open("rb") as stream:
         config = tomllib.load(stream)
-    if config.keys() - {"metadata", "panman"}:
+    if config.keys() - {"metadata", "panman", "table"}:
         raise ValueError("Unexpected top-level setting in the collection plan")
+    tables = config.get("table", [])
+    check_tables(tables)
     parts, archives = config.get("metadata", []), config.get("panman", [])
     labels = []
     for kind, group in (("metadata", parts), ("panman", archives)):
@@ -58,7 +55,7 @@ def _read_plan(plan):
         raise ValueError("PanMAN labels must be unique")
     if any(r not in covered for a in archives for r in a["releases"]):
         raise ValueError("PanMAN references a release outside metadata coverage")
-    return parts, archives, covered
+    return parts, archives, covered, tables
 
 
 def _check_digest(item, digest, path):
@@ -138,7 +135,7 @@ def _archive(item, parent, previous, verify):
 
 
 def _views(db, root, manifest):
-    """Expose one relation, retaining the declared coverage of each source."""
+    """Keep ATB counts independent of auxiliary sources and one-to-many links."""
     queries = []
     for i, part in enumerate(manifest["metadata"]):
         file = root / "parts" / part["part"] / "records.parquet"
@@ -149,6 +146,11 @@ def _views(db, root, manifest):
         span = "+".join(part["releases"]).replace("'", "''")
         queries.append(f"SELECT '{span}' AS source_batch, * FROM part_{i}")
     db.execute("CREATE VIEW records AS " + " UNION ALL BY NAME ".join(queries))
+    for table in manifest.get("tables", []):
+        file = root / "parts" / table["part"] / "records.parquet"
+        db.read_parquet(str(file)).create_view(table["name"])
+    if any(t["name"] == "regions" for t in manifest.get("tables", [])):
+        region_counts(db)
     db.execute("""CREATE TEMP TABLE panman (
         label VARCHAR, source VARCHAR, releases VARCHAR[], file VARCHAR, sha256 VARCHAR, bytes BIGINT
     )""")
@@ -195,20 +197,30 @@ def _validate_ids(root, old, manifest, scratch):
                 raise ValueError("New metadata would remove previously published record IDs")
 
 
-def collect(plan: Path, root: Path, scratch=None, verify=False):
+def collect(plan: Path, root: Path, scratch=None, verify=False, *, keep_metadata=False):
     """Publish a new manifest only when every declared input passes its checks."""
     plan, root = Path(plan), Path(root)
-    parts, archives, covered = _read_plan(plan)
+    parts, archives, covered, tables = _read_plan(plan)
     root.mkdir(parents=True, exist_ok=True)
     with (root / ".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         current = root / "catalogue.json"
         old = json.loads(current.read_text(encoding="utf-8")) if current.exists() else {}
+        # A fixed study can add tables to a matching collection, but must not
+        # replace richer metadata just because the assembly IDs also match.
+        if keep_metadata and old:
+            identity = ("releases", "source", "sha256")
+            existing = [[p[k] for k in identity] for p in old["metadata"]]
+            if existing != [[p.get(k) for k in identity] for p in parts]:
+                raise ValueError("Existing metadata differ from the study. Use a new catalogue directory.")
         if set(old.get("releases", [])) - set(covered):
             raise ValueError("Cannot drop an existing release from this collection")
         previous = {a["label"]: a for a in old.get("panman", [])}
         if previous.keys() - {a["label"] for a in archives}:
             raise ValueError("Cannot drop a registered PanMAN from this collection")
+        prior = {t["name"]: t for t in old.get("tables", [])}
+        if prior.keys() - {t["name"] for t in tables}:
+            raise ValueError("Cannot drop a published table from this collection")
         manifest = {"format": FORMAT, "releases": list(covered), "metadata": [], "panman": []}
         reused_parts = reused_archives = 0
         for item in parts:
@@ -223,6 +235,23 @@ def collect(plan: Path, root: Path, scratch=None, verify=False):
             raise ValueError("Same PanMAN file registered twice")
 
         _validate_ids(root, old, manifest, scratch)
+        reused_tables = 0
+        if tables:
+            # A new edition gets its own name. Never silently replace an earlier
+            # set of relationships, even if its row count stays the same.
+            manifest["tables"] = []
+            for item in tables:
+                entry, reused = import_table(item, plan.parent, root, scratch)
+                previous_table = prior.get(entry["name"])
+                fixed = ("part", "source", "rows", "parquet_sha256")
+                if previous_table and any(previous_table[k] != entry[k] for k in fixed):
+                    raise ValueError(f"Cannot redefine published table {entry['name']}")
+                manifest["tables"].append(entry)
+                reused_tables += reused
+            if manifest["tables"] != old.get("tables") or manifest["metadata"] != old.get("metadata"):
+                with _session(scratch) as (db, _):
+                    _views(db, root, manifest)
+                    check_references(db, manifest["tables"])
         manifest["rows"] = sum(p["rows"] for p in manifest["metadata"])
         changed = manifest != old
         if changed:
@@ -232,8 +261,12 @@ def collect(plan: Path, root: Path, scratch=None, verify=False):
                 pending = Path(tmp) / "catalogue.json"
                 pending.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
                 pending.replace(current)
-        return {
+        report = {
             "published": changed, "releases": list(covered), "records": manifest["rows"],
             "parts_built": len(parts) - reused_parts, "parts_reused": reused_parts,
             "archives_hashed": len(archives) - reused_archives, "archives_reused": reused_archives,
         }
+        if tables:
+            report.update(tables_built=len(tables) - reused_tables, tables_reused=reused_tables,
+                          table_rows={t["name"]: t["rows"] for t in manifest["tables"]})
+        return report

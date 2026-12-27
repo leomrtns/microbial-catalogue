@@ -51,25 +51,24 @@ body[data-page="README.md"]::before { opacity: .68; }
 }
 .sidebar .search { margin: 0 .65rem .8rem; }
 .sidebar .search input { background: var(--color-bg); }
-.sidebar-nav .group-toggle {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font: 600 1.04rem/1.4 var(--serif);
-  padding: .3rem 1.1rem .3rem 0;
+.sidebar-nav > ul > li.group > p {
+  margin: 1.1rem 0 .35rem;
+  padding-right: .9rem;
+  font: 600 1.04rem/1.25 var(--serif);
+  color: var(--strong-color);
 }
-.sidebar-nav .group-toggle::after {
-  content: "−";
-  color: var(--theme-color);
-}
-.sidebar-nav .group-toggle[aria-expanded="false"]::after { content: "+"; }
-.sidebar-nav li.group > p:not(.group-toggle) {
-  margin: 1rem 0 .15rem;
+.sidebar-nav li.group li.group > p {
+  margin: .65rem 0 .15rem;
   color: #53645e;
   font-weight: 600;
   font-size: .73rem;
   letter-spacing: .045em;
   text-transform: uppercase;
+}
+.sidebar-nav li.group a.page-link {
+  padding-left: 1.85em;
+  text-indent: -1.85em;
+  line-height: 1.4;
 }
 .sidebar-nav .active > a { font-weight: 650; }
 .sidebar-nav li.group > ul { padding-left: .55rem; }
@@ -79,8 +78,8 @@ body[data-page="README.md"]::before { opacity: .68; }
   color: var(--theme-color);
   font-size: .82rem;
   font-weight: 600;
-  letter-spacing: .08em;
-  text-transform: uppercase;
+  letter-spacing: .035em;
+  text-wrap: balance;
 }
 .reading-order {
   margin-block: 3rem 1rem;

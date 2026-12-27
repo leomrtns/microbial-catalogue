@@ -74,8 +74,8 @@ function markReference() {
 }
 window.addEventListener('hashchange', markReference);
 
-// The sidebar is the single source of chapter titles and reading order.
-function bookNavigation(hook) {
+// Reuse the sidebar titles and reading order throughout the handbook.
+function bookNavigation(hook, vm) {
   hook.doneEach(function () {
     markReference();
     const sidebar = document.querySelector('.sidebar-nav');
@@ -83,21 +83,20 @@ function bookNavigation(hook) {
     const current = chapters.findIndex(a => a.parentElement.getAttribute('aria-current') === 'page');
     if (current < 0) return;
 
-    // Open just the current part on arrival and close all four on the title page.
-    const part = chapters[current].closest('.sidebar-nav > ul > li.group');
-    const toggle = part?.querySelector('.group-toggle');
-    for (const button of sidebar.querySelectorAll('.group-toggle')) {
-      const expanded = button.getAttribute('aria-expanded') === 'true';
-      if (expanded !== (button === toggle)) button.click();
-    }
-    if (!toggle) return;
+    // Docsify omits link title attributes on touch screens.
+    const active = chapters[current];
+    document.title = active.textContent + ' - ' + vm.config.name;
+    active.scrollIntoView({block: 'nearest', behavior: 'instant'});
+    if (current === 0) return; // No chapter navigation on the title page.
 
     const article = document.querySelector('.markdown-section');
     if (article.querySelector('.reading-order')) return;
     const label = document.createElement('p');
     label.className = 'chapter-label';
-    const number = chapters[current].textContent.split('.')[0];
-    label.textContent = /^[A-Z]$/.test(number) ? 'Appendix ' + number : toggle.textContent + '  /  Chapter ' + number;
+    const number = active.textContent.split('.')[0];
+    const part = active.closest('.sidebar-nav > ul > li.group');
+    const partTitle = part.querySelector(':scope > p').textContent;
+    label.textContent = /^[A-Z]$/.test(number) ? 'Appendix ' + number : 'Part ' + partTitle + ' · Chapter ' + number;
     article.prepend(label);
 
     const nav = document.createElement('nav');

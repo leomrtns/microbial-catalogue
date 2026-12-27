@@ -21,7 +21,7 @@ Connect the scientific questions to the author's research where the connection i
 ### Organisation
 Organise documentation, code dependencies and comments as a shallow tree. Give each topic one parent. Avoid cycles and duplicate explanations. Link principally to a parent or its children. Keep cross-references for cases where readers need the original evidence or a specific prerequisite. A reader should be able to follow a chapter without visiting its siblings.
 
-Limit a group to four children and documentation to four levels. Regroup related material when a fifth would be needed. Increase detail with depth. Give each level a useful introduction. Prefer improving an existing chapter. List each chapter once in [the sidebar](docs/_sidebar.md) in reading order. Keep the title page brief.
+Limit a group to four children and documentation to four levels. Regroup related material when a fifth would be needed. Increase detail with depth. Give each level a useful introduction. Prefer improving an existing chapter. List each chapter once in [the sidebar](docs/_sidebar.md) in reading order. Use each full chapter or appendix heading verbatim in the sidebar. Match the part names on the title page, in the sidebar and in chapter banners. Keep all groups expanded and the title page brief.
 
 Preserve information when reorganising the book. Check the revision against the original for lost explanations, qualifications, references, figures, tables and examples. Update links to moved material and preserve published bookmarks. Keep assets local for offline reading.
 ### Academic prose

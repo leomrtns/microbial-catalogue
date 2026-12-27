@@ -11,7 +11,9 @@ The [ATB outputs](results/atb-202408/) include coverage summaries, the study sel
 ## Software
 The current [Python pilot](pilot/) tracks how metadata changes between releases. It saves checked Parquet snapshots, reports missing values, and distinguishes corrections from records that appear or disappear. The [original research notes and three exploratory files](https://github.com/leomrtns/microbial-catalogue/tree/3d7f5ac2799dc3c049d873aa2aab9bcaaa97184f) remain available in the Git history.
 
-[Download public metadata](docs/download.md) · [Run the pilot](docs/quickstart.md) · [Snapshot format and Python API](docs/snapshots.md) · [Empirical studies](docs/results.md) · [Data sources and licences](docs/sources.md)
+[Download public metadata](docs/download.md) · [Run the pilot](docs/quickstart.md) · [Work with snapshots](docs/snapshots.md) · [Empirical studies](docs/results.md) · [Data sources](docs/sources.md)
+
+See the [input format](docs/snapshots.md#input-format) and [Python API](docs/snapshots.md#use-python) for snapshots and the [upstream licences](docs/sources.md#upstream-licences) for data reuse.
 ## Run a small metadata pilot
 Use Python 3.11 or newer. Start from the repository root with a small CSV from your own records or a reviewed preview from the [metadata downloader](docs/download.md).
 

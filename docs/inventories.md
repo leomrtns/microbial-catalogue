@@ -1,30 +1,32 @@
 # Reading public inventories
-How many observations does a collection contain, and how much space would it take to preserve them? A researcher who counts files in a genome archive and one who counts samples in the same study may give very different answers. Even the cost of keeping one sequence per family depends on whether we want to recover the membership of each family.
+In the inventory for a study of the microbes in the rumen of cattle, we counted 288 assemblies. How many animals did the researchers sample? They combined samples for some of the assemblies and could have used material from one animal in several assemblies. We therefore cannot infer the number of animals from the number of assemblies.
 
-The Logan collection ([Chikhi et al., 2024](#ref-chikhi-2024)) illustrates the cost of retaining membership. PanGBank ([Mainguy et al., 2026](#ref-mainguy-2026)) illustrates the distinction between families and their copies.
+When we decide what we want to count, we also have to consider what information to keep. The authors of Logan ([Chikhi et al., 2024](#ref-chikhi-2024)) chose one protein sequence to represent each cluster of similar proteins. From the representatives alone we could count the clusters, but we could no longer count the proteins in each one. In Logan50, the list of cluster members takes up more space than the sequences chosen to represent the clusters.
 
-Six examples illustrate what we can learn from inventories and field definitions before opening an archive. Each calculation concerns a fixed edition of a published document. Verifying the inventory leaves two questions open. Are the archives intact, and how complete are the observations they contain?
+There is a similar distinction between the number of gene families in a genome and the number of copies of their genes. In PanGBank ([Mainguy et al., 2026](#ref-mainguy-2026)), the authors report both counts for each genome.
+
+For the six examples below we used published inventories and definitions of database fields. We give the exact revision of each document so that you can repeat the calculations without downloading the sequence archives. From the inventories alone we cannot tell whether the archives are intact or how completely the authors recorded the observations.
 ## Reproducing the examples
-The [inventory study](https://github.com/leomrtns/microbial-catalogue/blob/main/studies/inventories.py) checks six small text files against their SHA-256 digests. Each source link below identifies the repository, revision and path used for that example. The script fetches the corresponding text from GitHub. It follows no links inside the files. The source files remain with their publishers.
+We used six small text files, one for each example. The GitHub links in this chapter specify which version of each file to obtain from the publishers. The [script for the six examples](https://github.com/leomrtns/microbial-catalogue/blob/main/studies/inventories.py) uses these links and ignores any links within the downloaded files. For each file, the script calculates a checksum (a SHA-256 digest) and compares it with the value we recorded for that version. If the checksums differ, the script stops.
 
-Run the following commands from the repository root with Python 3.11 or later. The two shell examples also use Bash and `awk`. The first command needs network access for missing files. The second verifies the local copies offline.
+Run these commands from the repository root with Python 3.11 or later. With `--download`, the script fetches any missing files from GitHub before checking them. Without that option you can repeat the checks offline. You will also need Bash and `awk` for the two shell examples.
 
 ```sh
 python3 studies/inventories.py --download
 python3 studies/inventories.py
 ```
 
-The inputs are in `local/inventories/`. To save the six examples below as separate scripts for inspection, add `--extract` to the second command. This prints the paths and leaves execution to the reader. Run each example from the repository root after reviewing it, for instance `python3 local/inventories/read-Proteins.py` for Logan50 or `bash local/inventories/read-metadata.sh` for the ocean inventory. The code in this chapter is the source of each example.
+The script saves the six files in `local/inventories/`. You can copy the code for each example directly from this chapter. Alternatively, add `--extract` to the second command to save all six examples as scripts in the same directory. You will see the path to each script. Read the code before you run it. For instance, from the repository root, run `python3 local/inventories/read-Proteins.py` for Logan50 or `bash local/inventories/read-metadata.sh` for the ocean inventory.
 
-Checking the whole file before passing it to `awk` prevents a partial transfer from producing a plausible count. When reading a file directly from `curl` in Bash, `set -o pipefail` makes the pipeline report a transfer failure even if `awk` has already printed a result.
+If a transfer stops halfway through a table, `awk` may still print a plausible count for the rows it received. Compare the checksum of the complete file with the expected value before counting. If you read directly from `curl` in Bash, use `set -o pipefail` so that you can detect a failed transfer even if `awk` has already printed a result.
 
-Each revision identifies the document used to obtain a result. Its date can differ from the release date of the collection. To revisit an example with a new release, retain the old revision and its checksums with the earlier edition of this chapter.
+The date of an inventory can differ from the release date of the collection it describes. When you repeat an example for a new release, keep the revision and checksums for the previous one with the corresponding edition of this chapter.
 ## What counts as an observation?
-The label on a row can resolve an apparent discrepancy between two accounts of the same study. In other cases, the distinction lies in the way the authors have grouped the observations. The last two examples use field definitions to establish what a count or a date can mean.
+Before comparing two published totals, find out what each author counted. In the cattle example we can read the type of assembly from each row. In the ocean catalogue we also need to know how the authors grouped the sequences. For PanGBank and the Antimicrobial Resistance Portal we look at how the authors defined individual fields to see what we can infer from a count or a date.
 ### Cattle rumen
-The [detailed manifest](https://github.com/vetgenomics/vetgenomics.github.io/blob/c41fc36f1cdd111da1bf896c070c5aeb34003240/metagenomics/stewart2019/metagenome_assemblies.md) for the second release of Rumen Uncultured Genomes (RUG2) distinguishes assemblies of single samples from co-assemblies of several samples. An animal can contribute material to both. The unit in the [assembly inventory](https://github.com/vetgenomics/vetgenomics.github.io/blob/c41fc36f1cdd111da1bf896c070c5aeb34003240/metagenomics/stewart2019/metagenome_assemblies.csv) is an assembly record.
+For the second release of Rumen Uncultured Genomes (RUG2), the researchers assembled the sequences from some samples separately. They also assembled sequences from several samples together (co-assembly). They describe both procedures in the [detailed manifest](https://github.com/vetgenomics/vetgenomics.github.io/blob/c41fc36f1cdd111da1bf896c070c5aeb34003240/metagenomics/stewart2019/metagenome_assemblies.md). Each row in the [assembly inventory](https://github.com/vetgenomics/vetgenomics.github.io/blob/c41fc36f1cdd111da1bf896c070c5aeb34003240/metagenomics/stewart2019/metagenome_assemblies.csv) refers to one assembly. Material from the same animal could occur in both a single-sample assembly and a co-assembly.
 
-Python reads the header to identify the columns. For each row, it removes surrounding spaces from the value in `assembly_type` and adds one to the corresponding count in `counts`. The first lines of output give each category and its frequency, in decreasing order. The last gives the total number of assembly records, including any repeats in the source table.
+Use the column names in the first line of the file to find `assembly_type`. In the Python example below, we strip spaces from either end of each label and record its frequency in `counts`. The first lines of output list the categories in decreasing order of frequency. On the last line we print the number of assembly records, including any repeated rows in the source table.
 
 ```python
 import csv
@@ -42,11 +44,11 @@ for category, count in counts.most_common():
 print("Assemblies", sum(counts.values()))
 ```
 
-The 282 single-sample assemblies and six co-assemblies account for all 288 entries. Counting animals would require the original correspondence between the samples and their hosts.
+We counted 282 single-sample assemblies and six co-assemblies among the 288 entries. To count the animals, we still need the original records linking each sample to its host.
 ### Reading an environmental catalogue
-The Ocean Microbiomics Database (OMDB) reports several sizes for a collection of genes. The [inventory of OMDB 2.0](https://github.com/inspirewind/awesome-mag/blob/de1ab0cbaa0ad7e9a260be6aeacb70cf5479dac5/sources/omdb/metadata.yaml) used here dates from 4 November 2026. The release itself dates from 25 May 2025.
+For each predicted gene in the Ocean Microbiomics Database (OMDB), the authors provide both the nucleotide sequence and the amino acid sequence of the protein it encodes. For each type of sequence, we can count the predictions individually or count groups of similar sequences. We used the [inventory of OMDB 2.0](https://github.com/inspirewind/awesome-mag/blob/de1ab0cbaa0ad7e9a260be6aeacb70cf5479dac5/sources/omdb/metadata.yaml) dated 4 November 2026. The authors released OMDB 2.0 on 25 May 2025.
 
-This short Bash example relies on the layout of that revision. In `awk`, `$1` and `$2` denote the first two fields on a line. The variable `name` holds the catalogue identifier. The pattern selects nucleotide (NT) and amino acid (AA) gene catalogues.
+In this revision of the inventory, the catalogue identifier appears on a line beginning with `catalog:`. The number of entries follows on a separate line. In `awk`, `$1` and `$2` refer to the first two fields on a line. We save the identifier in `name` until we reach the entry count. We print the count only for gene catalogues whose identifiers contain `_NT_G_` (nucleotide) or `_AA_G_` (amino acid).
 
 ```bash
 awk '
@@ -60,7 +62,7 @@ awk '
   }' local/inventories/metadata.yaml
 ```
 
-The example prints seven lines. The two unclustered catalogues share a bar because they describe the same 508,832,278 predictions. NR denotes a non-redundant catalogue at the stated threshold.
+The script prints seven lines. In the figure we use a single bar for the two catalogues before clustering because both contain the same 508,832,278 predictions. NR stands for non-redundant. The number after NR gives the percentage identity at which the authors grouped the sequences.
 
 <figure class="comparison">
 <figcaption>Entries in the OMDB 2.0 gene catalogues</figcaption>
@@ -72,11 +74,13 @@ The example prints seven lines. The two unclustered catalogues share a bar becau
 <div style="--share: 3.605%"><span>AA NR30</span> <strong>18,342,415</strong></div>
 </figure>
 
-Distinct coding sequences can specify the same protein. At 100% identity, the protein catalogue contains 75,866,541 fewer entries than the nucleotide catalogue. Preserving the original gene occurrences lets us recover nucleotide variation and copy number. Original plot based on the [Sunagawa group’s OMDB 2.0](https://omdb.microbiomics.io/repository/ocean/suppl_info), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), using the inventory cited above.
-### What PanGBank counts
-The [PanGBank authors](https://github.com/labgem/PanGBank-api/blob/ca871c810a7c152a85e6bee3c48d1e85e8988baf/pangbank_api/models.py#L69-L130) record a genome’s contribution to each pangenome separately. A family with five copies in that genome contributes five genes, one family and one family in multiple copies. A split gene can also produce several predictions, so the authors report fragments separately.
+Different nucleotide sequences can encode the same protein. Even when the authors grouped only sequences with 100% identity, they obtained 75,866,541 fewer entries for proteins than for nucleotides. To study variation in the nucleotide sequences or to count copies, we would need to keep a record of each occurrence of a gene.
 
-The class `GenomeInPangenomeMetric` describes one genome in one pangenome. Python’s `ast` module reads the field declarations from the archived source as text without importing or running it. Removing the partition name from each field makes the sets of available measurements easier to compare.
+We plotted the counts in the inventory cited above for the [Sunagawa group’s OMDB 2.0](https://omdb.microbiomics.io/repository/ocean/suppl_info), distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+### What PanGBank counts
+The [PanGBank authors](https://github.com/labgem/PanGBank-api/blob/ca871c810a7c152a85e6bee3c48d1e85e8988baf/pangbank_api/models.py#L69-L130) record separate counts for each genome in each pangenome. Suppose one genome contains five copies of a gene from a single family. We would count five genes and one family. We would also count that family once among the families with multiple copies. Several predictions can be fragments of a single gene, so the authors also record the number of fragments.
+
+To see which counts are available, we can read the field names in `GenomeInPangenomeMetric`, the Python class for one genome in one pangenome. We use Python’s `ast` module to read the declarations as text without importing or running the PanGBank code. In field names such as `exact_core_genes`, the prefix `exact_core_` identifies the set of families. We remove the prefixes when printing the field names so that we can compare the fields for the different sets.
 
 ```python
 import ast
@@ -96,11 +100,13 @@ for group in ("exact_core", "soft_core", "persistent", "shell", "cloud"):
     print(group, [name[len(prefix):] for name in fields if name.startswith(prefix)])
 ```
 
-For both cores the output lists counts of genes and families. For the persistent, shell and cloud partitions it also lists fragmented genes, families containing fragments and families in multiple copies. Subtracting the number of core families from the number of core genes gives the number of additional predictions in that genome. These predictions could all belong to one family or be distributed among several.
+A family belongs to the exact core if it occurs in every genome. In the soft core, some absences are allowed. For each definition the authors record how many core genes and how many core families occur in each genome. Subtracting the family count from the gene count gives the number of additional predictions beyond one per family. These could all belong to one family or be distributed among several.
 
-PanGBank can also [retain the source of each metadata value](https://github.com/labgem/PanGBank-api/blob/ca871c810a7c152a85e6bee3c48d1e85e8988baf/pangbank_api/models.py#L484-L517). This arrangement would let us keep different descriptions of the same specimen even when its gene complement is identical to that of another isolate.
+The authors also group families according to how widely they occur and which genes lie next to them. For each of these groups (persistent, shell and cloud), the authors record three further counts. They count fragmented genes, families that contain fragments and families with more than one copy.
+
+In PanGBank we can also [record the source of each metadata value](https://github.com/labgem/PanGBank-api/blob/ca871c810a7c152a85e6bee3c48d1e85e8988baf/pangbank_api/models.py#L484-L517). If two authors describe the same specimen differently, we could keep both descriptions and identify who supplied each one. We could also distinguish that specimen from another isolate with the same set of genes.
 ### Country and year in the documentation
-The [published schema](https://github.com/EBI-Metagenomics/amr-portal/blob/6e6a639e6e64db66b89ea3a79c258c83c4c89947/portal-static/src/content/database-schema.md) of the EMBL-EBI Antimicrobial Resistance Portal distinguishes the date of collection from the year of the testing standard. Each line of the printed table starts with a vertical border. The first three entries after that border give the field name, type and permission to leave a value missing.
+In the EMBL-EBI Antimicrobial Resistance Portal, the authors distinguish the date of collection from the year of the standard used to interpret a test. We compared these two fields with the country of isolation in the [published table definitions](https://github.com/EBI-Metagenomics/amr-portal/blob/6e6a639e6e64db66b89ea3a79c258c83c4c89947/portal-static/src/content/database-schema.md). There, a vertical line marks the left edge of each row. We read the first three cells to find the field name, the type of value it contains and whether that value may be missing.
 
 ```python
 from pathlib import Path
@@ -118,11 +124,11 @@ for line in lines:
         print(name, kind, nullable)
 ```
 
-All three fields allow missing values. The authors list `collection_date` as a number (`DOUBLE`) and the other two fields as text (`VARCHAR`). The type alone leaves the precision of the collection date unresolved. The year of the testing standard refers to the criteria used in interpretation and would be misleading as a substitute for a missing collection year.
+The authors allow missing values in all three fields. They store `collection_date` as a number (`DOUBLE`) and the other two fields as text (`VARCHAR`). From the type alone, we cannot tell how precisely anyone recorded the collection date. If the year of collection is missing, we cannot substitute the year of the testing standard. That year refers to the criteria used to interpret the test.
 ## How much space does a collection need?
-The units in a file inventory may differ from the decimal units on a disk label. A further distinction concerns the contents of the files. Retaining every link between a representative and its members can cost more space than storing the representatives themselves.
+When estimating how much disk space you need, check the units in the inventory. Disk manufacturers usually quote capacity in decimal units. Some publishers give file sizes in binary units. Then decide which files you need. For instance, if you want to find every protein in a cluster, allow space for the list of members as well as the representative sequence.
 ### Estimating archive size
-The [inventory bundled with the AllTheBacteria (ATB) client](https://github.com/AllTheBacteria/atb-cli/blob/cce6a82ac6b1a878cb3efb54aa760c74895cbfca/testdata/atb_agc_files.tsv) lists the sizes of batches in the May 2025 collection. In this Bash example, the fifth field records the checksum supplied for a batch and the sixth gives its size. We sum the values in the units used by the publisher.
+For the May 2025 collection, we used the [file inventory distributed with the AllTheBacteria (ATB) client](https://github.com/AllTheBacteria/atb-cli/blob/cce6a82ac6b1a878cb3efb54aa760c74895cbfca/testdata/atb_agc_files.tsv). The publishers give a checksum for each batch in the fifth column and its size in the sixth. In the Bash example below we add the sizes in the units the publishers used and count the rows with a checksum.
 
 ```bash
 # Read tab-separated fields with a decimal point.
@@ -144,9 +150,11 @@ LC_ALL=C awk -F '\t' '
   }' local/inventories/atb_agc_files.tsv
 ```
 
-The inventory lists 1,268 files totalling 102,384.77 MB and includes a checksum for every file. This inventory covers more assemblies than the 89 GB archive for release 0.2. A checksum in this list establishes that the publisher supplied a value for the batch. To verify that batch we would need the corresponding archive.
+We counted 1,268 files with a total reported size of 102,384.77 MB. The publishers included a checksum for every file. The May collection includes more assemblies than the 89 GB archive for release 0.2. To check whether we had received a complete copy of any particular batch, we would have to calculate the checksum of the archive itself and compare it with the published value.
 ### Counting the cost of membership
-The [Logan protein release notes](https://github.com/IndexThePlanet/Logan/blob/e88be6b018c14222ee7a57451fd3be92fcae0672/Proteins.md) refer to contigs from accessions through December 2023. Logan50 includes a representative of each cluster of complete predicted proteins. Both directions of the membership table describe the same associations, but their compressed sizes differ. Grouping rows by cluster puts records that share a cluster identifier together.
+The Logan authors predicted protein sequences from contigs, the continuous stretches of sequence they had assembled from the reads. They included accessions available through December 2023. For Logan50 they grouped the proteins predicted to be complete into clusters and chose one representative per cluster. In the [Logan protein release notes](https://github.com/IndexThePlanet/Logan/blob/e88be6b018c14222ee7a57451fd3be92fcae0672/Proteins.md) they give the compressed sizes of the sequence files and of two versions of the table of cluster members.
+
+In one version the authors list the cluster for each protein, in order of protein name. In the other they list the proteins in each cluster, so that rows with the same cluster identifier occur together. The two versions describe the same associations but differ in size after compression.
 
 | Product | Human-associated | Non-human-associated |
 | --- | ---: | ---: |
@@ -161,9 +169,9 @@ The [Logan protein release notes](https://github.com/IndexThePlanet/Logan/blob/e
 <div style="--share: 100.000%"><span>With cluster membership</span> <strong>1,299.5 GiB</strong></div>
 </figure>
 
-Both selections include the human-associated and non-human-associated sets. Adding all predicted proteins to the larger selection would bring the total to about 3.35 TiB (3.68 TB), before allowing for indices, temporary files or the ATB archives.
+For both bars we added the file sizes for the human-associated and non-human-associated sets. For the second bar we also included the two tables ordered by cluster. If we kept the sequences of all the predicted proteins as well, we would need about 3.35 TiB (3.68 TB) before allowing for indices, temporary files or the ATB archives.
 
-The two file suffixes select representatives and the membership tables ordered by cluster. The figures use GiB and TiB, so the calculation converts each to bytes before addition. It stops if either product has an unexpected number of files.
+The Python example below uses the endings of the file names to select the representatives and the tables ordered by cluster. The authors give some sizes in gibibytes (GiB) and others in tebibytes (TiB). We convert each size to bytes before adding them. We expect two files for each product, one for each set. If the number of files differs, the script stops.
 
 ```python
 from pathlib import Path
@@ -195,7 +203,7 @@ for suffix in ("_complete.fa.zst", "_complete_cluster-to-protein.tsv.zst"):
 print(f"Total {total / 10**12:.2f} TB")
 ```
 
-The two files ordered by cluster occupy 1,041 GiB, about four fifths of the 1.40 TB needed for this selection. Most of this space goes to maintaining the link between each representative and the runs contributing proteins to its cluster.
+Together, the two files ordered by cluster occupy 1,041 GiB, about four fifths of the 1.40 TB needed for the representatives and their membership tables. Most of the space would therefore go to storing the links between the representatives and the proteins from individual sequencing runs.
 ## References
 <a id="ref-chikhi-2024"></a>Chikhi et al. (2024). [Logan, assembled sequences from the Sequence Read Archive]. *bioRxiv, preprint*. [doi:10.1101/2024.07.30.605881](https://doi.org/10.1101/2024.07.30.605881)
 

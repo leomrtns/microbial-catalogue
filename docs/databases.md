@@ -1,85 +1,87 @@
 # Coverage, access and reuse
-The largest collection by number of sequences may cover a narrow range of habitats. The most diverse collection by number of named species may tell us little about variation within a species. For a comparison of databases we therefore start with the population sampled and the unit counted.
+Which collection covers the diversity we want to study? We can assemble a very large collection of sequences from just a few habitats. We can also sample many species and learn almost nothing about variation within any one species if we take only a single isolate from each. Before comparing the sizes of two collections we need to know what the researchers sampled and what they counted.
 
-For a comparison of gene families within a species, the assemblies in AllTheBacteria (ATB) and their Bakta annotations preserve variation among isolates. We can link copies of a gene to the assembly, retain the original sample records and choose representatives later for a particular phylogeny. This matters most for species that dominate the public archives.
+To study variation in gene families within a species, for instance, we could compare genome assemblies from AllTheBacteria (ATB) using the annotations made with Bakta. We can trace individual copies of a gene to the assembly in which they occur and keep the records for the original samples. For species with many isolates in public archives, we may later want to select just a few representatives to estimate a phylogeny. We could make that selection separately for each study.
 
-Two collections offer useful comparisons. PanGBank counts the families present in multiple copies in each assembly. Microbiome Datahub links predicted proteins to environmental genomes and their habitats. Its authors list the links separately from the sequences, so we can examine membership without storing another copy of every sequence.
+The authors of PanGBank report how many gene families occur in multiple copies in each assembly. To investigate where the organisms lived, we can consult collections such as Microbiome Datahub. Here the authors list the genomes in which each protein was predicted and describe the habitats from which the genomes were recovered. We can download the tables separately from the sequences and examine the links without storing another copy of every sequence.
 
-Biosynthetic gene clusters describe the physical neighbourhood of individual gene copies. ATB reports predicted regions for release 0.2 and the August 2024 increment. MIBiG links experimentally characterised clusters to compounds and published measurements of their activity.
+For some questions we need to know which genes occur together on the chromosome. For example, neighbouring genes may be involved in the production of a particular compound. The ATB team have reported predictions of such *biosynthetic gene clusters* for release 0.2 and the August 2024 increment. In MIBiG, curators link experimentally characterised clusters to the compounds produced and to published measurements of their biological activity.
 
-For a broader survey of habitats, Logan extends coverage to mixed samples in which the organism contributing a gene may be unknown. The gut catalogues provide more precise information about host and sampling site. For isolates with clinical measurements, the EMBL-EBI Antimicrobial Resistance (AMR) Portal also records how laboratories interpreted their observations.
+In Logan we can compare sequences from a wider range of habitats. For mixed samples we may know the habitat even when we cannot identify which organism contributed a gene. For the gut microbiome we can often find more precise information about the host and the site sampled in a catalogue devoted to that habitat. For isolates with clinical measurements, we can consult the EMBL-EBI Antimicrobial Resistance (AMR) Portal to find out how the laboratories interpreted their observations.
 
-We consider only sources available without personal credentials. Each entry gives the terms for the relevant files where we could establish them. We exclude products with restricted reuse and flag those whose terms remain unclear.
+For this comparison we selected sources that we could consult without personal credentials. We excluded products with known restrictions on reuse. Where we could establish the terms for the files in question we give them below or in the chapter on the collection. We indicate where those terms remain unclear.
 ## Comparing coverage
-A collection can grow because more samples were collected or because the authors distinguished more sequences within each sample. Only the first change extends the sampling effort.
+If one catalogue contains twice as many entries as another, did the authors examine more samples? They may simply have distinguished more sequences in each sample. To interpret the counts we need to know how the authors decided whether to assign two sequences to the same entry.
 ### Comparing gene catalogues
-In the pig gut study of [Chen et al. (2021)](#ref-chen-2021), changing the clustering criterion altered the number of entries by a factor of almost seven for the same material. Differences of this magnitude complicate comparisons of gene richness across habitats.
+Consider the pig gut metagenomes studied by [Chen et al. (2021)](#ref-chen-2021). By changing the criterion for grouping similar sequences into clusters, the authors obtained counts that differed by a factor of almost seven for exactly the same samples. Even when two authors use the term *non-redundant genes*, they may have applied different criteria for treating sequences as copies of the same gene. We cannot attribute a difference in gene counts to habitat without first accounting for those criteria.
 
 | Collection | Material sampled | What the authors counted |
 | --- | --- | --- |
-| GMGC | 13,174 metagenomes across 14 habitats | 303 million nucleotide clusters and about 32 million protein families |
-| Tibetan Plateau | 498 aquatic metagenomes | 296 million non-redundant genes, with separate tables for genome membership and UniRef50 annotations |
-| RGMGC | 370 samples across seven ruminant species | About 154 million non-redundant genes across ten parts of the digestive tract |
-| PIGC | 787 pig gut metagenomes | From 7.25 to 48.7 million entries for the same material, depending on the clustering criterion |
-| ICRGGC | 805 chicken gut metagenomes | About 16.6 million genes and 12,339 reconstructed genomes |
-| Mouse gut | 184 mice in the study by Xiao and colleagues | About 2.6 million non-redundant genes. The Sanger MGBC counts genomes and species in a separate collection. |
+| Global Microbial Gene Catalogue (GMGC) | 13,174 metagenomes across 14 habitats | 303 million clusters of nucleotide sequences and about 32 million protein families |
+| Tibetan Plateau Microbial Catalog | 498 aquatic metagenomes | 296 million non-redundant genes. Separate tables list the genomes in which the genes occur and their assignments to UniRef50 protein clusters. |
+| Ruminant gut catalogue (RGMGC) | 370 samples from seven ruminant species | About 154 million non-redundant genes across ten parts of the digestive tract |
+| Pig Integrated Gene Catalog (PIGC) | 787 pig gut metagenomes | From 7.25 to 48.7 million entries, depending on the clustering criterion |
+| Integrated Chicken Reference Genomes and Gene Catalog (ICRGGC) | 805 chicken gut metagenomes | About 16.6 million genes and 12,339 reconstructed genomes |
+| Mouse gut | 184 mice in the study by Xiao and colleagues | About 2.6 million non-redundant genes. In the separate Sanger Mouse Gastrointestinal Bacteria Catalogue (MGBC), Beresford-Jones and colleagues counted genomes and species. |
 
-The separate deposits of [Feng et al. (2021)](#ref-feng-2021) for the chicken gut offer a comparison that will fit on a laptop. The authors deposited the gene catalogue and the reconstructed genomes separately under CC BY 4.0. A useful first measurement is the proportion of gene records that can be traced to a particular locus in an assembly. The remaining records may still provide evidence of an association with the host.
+For the chicken gut, [Feng et al. (2021)](#ref-feng-2021) deposited the gene catalogue and the genomes they reconstructed as separate downloads under CC BY 4.0. Both downloads would fit on a laptop with the space indicated in the next table. We could ask what proportion of the genes in the catalogue we can trace to a particular position in one of those genomes. Even if we cannot locate a gene in a reconstructed genome, we may still know the host from which the sample came.
 ### Storage on a laptop
-Consider a laptop with a 6 TB external USB disk. How much room would remain for other collections if we kept the ATB archives on that disk? The sizes refer to compressed downloads, except where the source gives only a file size.
+Suppose we had a laptop with a 6 TB external USB disk. How much room would we have for other collections if we kept the ATB archives on that disk? In the table we give the size of the compressed download wherever the authors or the compilers of the independent inventory reported it. In other cases we give the file size as listed.
 
 | Collection | Material | Size | Basis |
 | --- | --- | ---: | --- |
-| OMDB | Links between genomes, samples and studies | 8 MB | Independent inventory |
+| Ocean Microbiomics Database (OMDB) | Links between genomes, samples and studies | 8 MB | Independent inventory |
 | Forde group | Metadata for the full ATB 202408 collection | [Input size](results.md#reproducing-the-counts) | Compressed export |
-| GEM | Metadata for reconstructed genomes from several environments | 12.4 MB | Independent inventory |
-| ICRGGC | Gene catalogue and genome collection, respectively | 4.3 and 7.8 GB | Independent inventory |
+| Genomes from Earth’s Microbiomes (GEM) | Metadata for genomes reconstructed from several environments | 12.4 MB | Independent inventory |
+| ICRGGC | Gene catalogue and genome collection | 4.3 GB for the genes and 7.8 GB for the genomes | Independent inventory |
 | Microbiome Datahub | Links between proteins and assemblies | 7 GB | Independent inventory |
-| Logan v1.2 | Run inventory with SRA metadata | 11 GB | Authors |
+| Logan v1.2 | List of sequencing runs with metadata from the Sequence Read Archive (SRA) | 11 GB | Authors |
 | Microbiome Datahub | Predicted proteins | 79 GB | Independent inventory |
 | ATB 0.2 | Assemblies grouped for compression | 89 GB | Authors |
-| HRGM2 | Gut genomes before dereplication | 179 GB | Independent inventory |
-| Logan50 | Representatives and one direction of the membership tables | [Worked estimate](inventories.md#counting-the-cost-of-membership) | Calculated from published sizes |
+| Human Reference Gut Microbiome (HRGM2) | Gut genomes before similar genomes were grouped and representatives chosen | 179 GB | Independent inventory |
+| Logan50 | Representative proteins and the tables of members sorted by cluster | [Worked estimate](inventories.md#counting-the-cost-of-membership) | Calculated from published sizes |
 | ATB 0.2 and 2024-08 | Bakta annotations | 1.6 TB | Authors |
 | mOTUs DB 4.0 | Genome archive | 2.7 TB | Independent inventory |
-| Logan v1.2 | All contigs | 684 TB | Authors |
+| Logan v1.2 | All contiguous stretches of assembled sequence (contigs) | 684 TB | Authors |
 
-The three smallest tables together occupied about 33 MB in the December 2026 comparison. They describe different aspects of a sample. The Ocean Microbiomics Database (OMDB) links genomes to sampling events. The Forde group supplies country and year for isolates. Genomes from Earth’s Microbiomes (GEM) describes habitat and genome quality.
+In December 2026 the reported sizes of the three smallest tables added up to about 33 MB. From the OMDB table we can trace a genome to a sampling event. In the Forde group’s table we can look up the country and year of collection for isolates where these details were recorded. For GEM we can examine the habitat of origin and the quality of each reconstructed genome.
 
-The ATB annotations and the smaller Logan50 selection together occupy about 3 TB. A second copy of both during conversion would approach the nominal capacity of the disk, even before allowing for the assemblies and the catalogue itself.
+The Logan50 authors distribute two versions of the tables of cluster members. The files sorted by cluster occupy less space than those sorted by protein. Even with the smaller files, we would need about 3 TB for the tables, the representative protein sequences and the ATB annotations. A second copy of those files during conversion would take us close to the nominal capacity of the disk, before we had allowed any space for the assemblies or the catalogue itself.
 ### Overlap between collections
-The same isolate can appear in several databases under different identifiers. Before adding the counts from two collections we need to establish how the authors obtained the records.
+Two groups may have assigned different identifiers to the same isolate. If we simply added the isolate counts from their databases, we would count that isolate twice. The examples below trace how researchers have used the same source material in different collections.
 
 | Earlier material | Subsequent use | What the later source adds |
 | --- | --- | --- |
-| Blackwell and colleagues’ 661k assemblies | BakRep and ATB | Different annotation and classification histories for many of the same isolates |
-| ATB 0.2 and 2024-08 | Forde group and WhatsGNU-ATB | Curated sample attributes in one case and exact protein membership in the other |
-| ATB assemblies and separately collected clinical records | EMBL-EBI AMR Portal | A link between an isolate and measurements, where identifiers agree |
-| Public sequencing runs | ATB and Logan | Separate assemblies of some of the same material, with much broader coverage in Logan |
-| Public metagenomes | SPIRE and Metalog | Reconstructed genomes and curated descriptions of the samples, respectively |
-| UHGG | MGnify, HRGM and HumGut | Distribution of the catalogue, expansion of its coverage or selection of representatives |
-| GTDB species groups | PanGBank | Pangenomes summarising families and their neighbourhoods within the genomes assigned to each group |
-| Public metagenomes and isolate collections | GMGC, GMSC and habitat catalogues | Different definitions of genes and proteins, with partial overlap of the source material |
+| Blackwell and colleagues’ 661k assemblies | BakRep and ATB | For many of the same isolates we can compare how the two teams annotated and classified the genomes. |
+| ATB 0.2 and 2024-08 | Forde group and WhatsGNU-ATB | The Forde group curated sample descriptions. In WhatsGNU-ATB we can look up the genomes in which an exact protein sequence occurs. |
+| ATB assemblies and separately collected clinical records | EMBL-EBI AMR Portal | Where the identifiers agree, we can trace the measurements to the isolate tested. |
+| Public sequencing runs | ATB and Logan | The two teams assembled some of the same material separately. The Logan team included a much wider range of samples. |
+| Public metagenomes | SPIRE and Metalog | The SPIRE team reconstructed genomes. The Metalog team curated the descriptions of the samples. |
+| Unified Human Gastrointestinal Genome collection (UHGG) | MGnify, HRGM and HumGut | The MGnify team distribute the catalogue. The HRGM team expanded its coverage and the HumGut authors selected representatives. |
+| Species groups in the Genome Taxonomy Database (GTDB) | PanGBank | For each group we can look up the gene families present in its genomes and see which families occur next to one another. |
+| Public metagenomes and collections of isolates | GMGC, Global Microbial small open reading frames Catalogue (GMSC) and catalogues for specific habitats | The authors used some of the same samples but differed in how they defined genes and proteins. |
 
-[Speth et al. (2025)](#ref-speth-2025) brought several of these sources together in [GlobDB](https://globdb.org/). The [Phylogenize2 authors](https://github.com/pbradleylab/phylogenize/blob/cfb73417131e7f06f8cb3b243ee4c838f93a5018/README.md) list 306,261 species in their [derived reference for GlobDB 226](https://doi.org/10.5281/zenodo.19607691), including material from GTDB, mOTUs, SPIRE, GEM, HRGM2 and several MGnify catalogues. The derived tables are available in bulk on Zenodo. Reuse terms for the combined inputs remain unclear.
+[Speth et al. (2025)](#ref-speth-2025) brought several of these sources together in [GlobDB](https://globdb.org/). The [Phylogenize2 authors](https://github.com/pbradleylab/phylogenize/blob/cfb73417131e7f06f8cb3b243ee4c838f93a5018/README.md) list 306,261 species in the [reference collection they derived from GlobDB 226](https://doi.org/10.5281/zenodo.19607691). They included genomes from GTDB, mOTUs, SPIRE, GEM, HRGM2 and several MGnify catalogues. You can download the tables they produced in bulk from Zenodo. We could not establish the terms for reusing all the original collections together.
 
-A species representative may lack a family found in other isolates of the same species. Where the assembly accessions overlap, we can measure how often a family would disappear from a survey based on GlobDB representatives. This comparison requires both the representative’s identity and the membership of its species cluster.
+Suppose we examined only the representative genome of each species in GlobDB. How often would we miss a gene family present in other isolates of that species? To find out, we would need to identify both the representative and the other members of each species group. Where we can match assembly accessions between collections, we could compare the families in the representative with those in the whole group.
 ## Access and redistribution
-A download suitable for a local comparison may be unsuitable for inclusion in a published catalogue. The distinction applies even within a single collection. The Forde group’s ATB metadata can be retrieved anonymously, but the cited revision gives no explicit terms for redistributing individual records. We publish aggregate counts and the checksums needed to identify the source. For the MITE cross-references, the authors’ CC0 dedication also permits sharing the projected records.
+Permission to download a file does not necessarily include permission to republish its contents. For example, anyone can download the Forde group’s ATB metadata anonymously. In the revision we used, however, the authors gave no explicit terms for redistributing individual records. We therefore publish aggregate counts and checksums with which readers can identify the source files.
 
-A second distinction concerns what a download contains. A representative sequence may be available without the table that relates it to the original samples. A study of occurrence by habitat needs that correspondence. The size and availability of the membership table can therefore determine whether a collection is usable, even when its representatives fit comfortably on a laptop.
+For the cross-references in the Minimum Information about a Tailoring Enzyme (MITE) database, the authors released the data under CC0. We can therefore share the fields we extracted from individual records as well.
+
+Even when we have permission to reuse the data, we may be unable to obtain the records we need. For instance, to compare the occurrence of a gene across habitats we must trace the gene back to the samples in which it occurred. We may be able to download a representative sequence for each cluster without the table of cluster members linking those sequences to the original samples. Even if the representatives fit comfortably on a laptop, that table may be too large to store locally.
 ### Sources and limits
-The figures in this comparison refer to a survey of project documentation and public inventories up to 15 December 2026, including the [independent inventory of metagenomic collections](https://github.com/inspirewind/awesome-mag/tree/de1ab0cbaa0ad7e9a260be6aeacb70cf5479dac5/sources). This selective review reports published sizes and access routes. The checks in Part IV cover the Forde table and selected inventories. No transfer of the full set of assemblies or annotations was needed for those checks.
+We took the published sizes and information on access from a selection of project documentation and public inventories available up to 15 December 2026, including the [independent inventory of metagenomic collections](https://github.com/inspirewind/awesome-mag/tree/de1ab0cbaa0ad7e9a260be6aeacb70cf5479dac5/sources). In Part IV we describe what we checked in the Forde table and in selected inventories. For those comparisons we did not need to download the complete sets of assemblies or annotations.
 
-The inventory examples use Python 3 with the standard library or Bash with standard Unix utilities.
+You can run the inventory examples in Python 3 with the standard library or in Bash with standard Unix utilities, as indicated for each example.
 ## Applications to the catalogue and phylogenomics
-Two families may occur in equally many ATB assemblies. One may be confined to a few intensively sampled species and the other distributed across many genera. For each family we would report the number of species represented alongside the number of assemblies. Assemblies identical across the selected families can share a catalogue entry while retaining each specimen’s date, location and source, including conflicting descriptions.
+Suppose two families occur in the same number of ATB assemblies. One might occur only in a few species sampled intensively, the other in many genera. For each family we would report the number of species represented as well as the number of assemblies. Where assemblies are identical across the selected families, we could store a single catalogue entry for them. We would still record when and where each specimen was collected, who supplied that information and any conflicting accounts.
 
-[guenomu](https://github.com/leomrtns/guenomu/tree/033bd1c94db14ef17e547c5f4d2ddc9305e919ac) can estimate the support for relationships among species shared by the two groups of families. In the [hierarchical Bayesian model of de Oliveira Martins, Mallo and Posada (2016)](#ref-deoliveiramartins-2016), each family can have its own set of species and several copies per species. Each tip in the published gene trees needs a species assignment.
+Would we find as much support for a particular branch of the species tree if we considered only the widely distributed families? We could use [guenomu](https://github.com/leomrtns/guenomu/tree/033bd1c94db14ef17e547c5f4d2ddc9305e919ac) to compare support for relationships among species represented in both sets of families. For this we would need to know which species each tip in the published gene trees represents. In the [hierarchical Bayesian model of de Oliveira Martins, Mallo and Posada (2016)](#ref-deoliveiramartins-2016), the species represented can vary from family to family, and we can include several gene copies from each species.
 
-[genefam-dist](https://github.com/leomrtns/genefam-dist/tree/a49679cbc10c28843ddb285f3e58caa86466072b) can identify families whose gene trees distinguish alternative placements of a lineage. The *tree signal* of a family is a vector of scores relative to a common set of reference trees. Small distances to every reference may reflect sparse sampling of the taxa on which the trees disagree.
+With [genefam-dist](https://github.com/leomrtns/genefam-dist/tree/a49679cbc10c28843ddb285f3e58caa86466072b) we could ask which individual families are informative about the position of a lineage. For each family we would compare its gene tree with the same set of reference trees. The resulting list of scores, one for each comparison, is the *tree signal* of the family. If we find small distances to every reference tree, we should check how many of the species whose positions differ between trees occur in that family.
 
-[ASTRAL-Pro](https://github.com/chaoszhang/A-pro) and ASTRAL-Pro 2 ([Zhang and Mirarab, 2022](#ref-zhang-2022)) consider sets of four species in the presence of paralogy. A family with thousands of copies confined to three species contributes no such comparison.
+The distinction between species and copies matters for another reason. With [ASTRAL-Pro](https://github.com/chaoszhang/A-pro) and ASTRAL-Pro 2 ([Zhang and Mirarab, 2022](#ref-zhang-2022)) we can compare relationships among four species at a time, even in families with copies related by gene duplication. If all the copies of a family come from just three species, we cannot make a single such comparison, however many thousands of copies we have.
 ## References
 <a id="ref-chen-2021"></a>Chen et al. (2021). [Pig gut genes and metagenome-assembled genomes]. *Nature Communications*. [doi:10.1038/s41467-021-21295-0](https://doi.org/10.1038/s41467-021-21295-0)
 

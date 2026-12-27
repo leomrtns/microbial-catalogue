@@ -27,6 +27,7 @@ function resolveBookmark() {
         'country-coverage-by-collection-year', 'check-the-comparison-offline']
     },
     '#/results': { results: ['validation-status'] },
+    '#/research': { research: ['what-the-neighbours-can-tell-us'] },
     '#/families': {
       families: ['pangenomes-protein-families-and-orthology'],
       pangenomes: ['pangenomes-and-gene-families', 'pangbank-and-ppanggolin',
@@ -48,6 +49,7 @@ function resolveBookmark() {
     }
   };
   const renamed = {
+    'what-the-neighbours-can-tell-us': 'comparing-copies-by-the-order-of-neighbouring-genes',
     'validation-status': 'empirical-studies',
     'the-database-review': 'microbial-genomics',
     'microbial-catalogue': 'run-the-pilot',

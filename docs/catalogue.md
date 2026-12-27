@@ -1,7 +1,15 @@
 # One local catalogue for healthcare studies
-Several studies can share a collection even when they disagree about which records to include. Keep the imported records together with their source and release, then save each study’s selection separately. This allows a reader to distinguish a change in the eligibility criteria from a change in the underlying collection. The following examples use the metadata pilot to illustrate this distinction.
+For how many assemblies do we know the country of collection? For how many of those do we also know the year? You can answer both questions from the same table. If you keep only the rows you need for the second count, you can no longer recover the first.
+
+For that reason we keep the records we import, together with their sources and releases, in a catalogue on disk. For each study we save a separate description of how we selected the records. If two researchers obtain different counts, they can then check whether they used different versions of the source or applied different selection criteria.
+
+The examples below use the Python metadata pilot. The first section describes how we would record the results of an annotation. To try the software with public metadata, you can go straight to the [instructions for importing the published tables](catalogue.md#run-with-the-published-metadata).
 ## Recording biosynthetic regions
-For AllTheBacteria (ATB), described by [Hunt et al. (2024)](#ref-hunt-2024), the pilot keeps one row per assembly in `records`. Five optional [tables](catalogue.md#adding-tables) accept existing identifiers and evidence. The importer supplies the keys below when it recognises the table name. Each input represents one source and release. The relationship checks have been tested on MITE citations. Their application to the original GECCO exports remains unverified.
+Suppose you have a list of predicted biosynthetic regions. An assembly is missing from the list. Did the researchers find no regions in that assembly, or did they encounter a problem when processing it? To tell the difference, you need a record of which assemblies they processed successfully.
+
+For AllTheBacteria (ATB), described by [Hunt et al. (2024)](#ref-hunt-2024), we store one row per assembly in the table called `records`. You can supply processing results and identifiers of regions and genes in [additional tables](catalogue.md#adding-tables). Each table should describe a single source and release. For the five names below the importer already has rules for identifying a row and matching it to records in other tables. The columns that identify a row form its *key*.
+
+We tested the software with citations from the Minimum Information about a Tailoring Enzyme (MITE) database. For each citation, we checked whether the pair of identifiers it referred to occurred in the corresponding table. We have yet to check the original exports of biosynthetic regions predicted with GECCO.
 
 | Table | Unique combination of columns | Evidence retained |
 | --- | --- | --- |
@@ -11,21 +19,31 @@ For AllTheBacteria (ATB), described by [Hunt et al. (2024)](#ref-hunt-2024), the
 | `region_loci` | `record_id`, `region_id`, `locus_id` | A reported link to a locus on the same assembly |
 | `cluster_products` | `mibig_id`, `product_id`, `reference_id` | A publication supporting a curated association between a cluster and a product |
 
-With both region tables present, `region_counts` reports `predicted_regions` for each ATB record. The view assigns zero only to records with `PASS` and no region in the supplied summaries. A failed or absent status gives a null count. A prediction for an assembly without a successful status stops publication. Supply the complete summaries for the processing run and give their expected `rows` in the plan. A digest and a matching count verify the supplied file. Establishing that it covers the whole run depends on the source documentation.
+When you supply `region_status` and `regions`, you can read the number of predictions per ATB assembly in the `predicted_regions` column of `region_counts`. For an assembly with status `PASS`, the count is zero if there is no corresponding row in `regions`. If processing failed or the status is unknown, the count is null. The importer rejects a prediction unless the corresponding assembly has status `PASS`.
 
-Give each prediction an identifier local to its source and release. Retain the original assembly, contig and coordinates, including the coordinate convention and any indication of incomplete boundaries. Store each reported association separately in `region_loci`. A locus can overlap more than one prediction, and the same region may have several classifications. Keep the original predictions even when a region cannot be matched to a Bakta locus.
+For a zero to mean that no region was predicted, you need the complete list from that run. Give the expected number of rows in the `rows` field of the import plan for `regions`. The program compares the row count and checksum with the values you supply. Check the source documentation to find out whether the authors included all the predictions.
 
-For a study of family prevalence by hospital, count each eligible isolate once per family before linking the results to products or publications. Otherwise a well-studied cluster with several known products can give one isolate more weight than another with an equally informative genome.
+Use a distinct identifier for each prediction within a source and release. Record the assembly, the contig and the coordinates as reported. Keep the authors’ convention for numbering positions and any indication that a boundary was incomplete.
+
+In `region_loci`, give each association between a region and a locus its own row. One locus may overlap several regions, and the authors may have assigned several classifications to the same region. Keep the prediction even if you cannot match it to a locus in the Bakta annotation.
+
+Suppose you want to estimate the proportion of isolates at each hospital that carry a given gene family. Count each eligible isolate once for that family before looking up associated products or publications. If you count rows after combining all the tables, an isolate with a well-studied cluster may count several times simply because researchers have identified several products.
 ## ATB releases are additive
-A release may replace an earlier snapshot or add records to it. For the [ATB batches in the worked example](results.md#cumulative-atb-metadata), each increment adds assemblies. The Forde group’s metadata already combine the base and the first increment. Appending that increment separately would count the same contribution twice. It is possible to establish the coverage of a combined export even when the first release of an individual assembly is unknown.
+Before combining releases, find out whether the authors supplied a complete replacement or just the new records. In the [ATB example](results.md#cumulative-atb-metadata), the authors released additional assemblies in batches. The Forde group included both the original release and the first batch of additions in one export. If you append that batch to the export, you will count its assemblies twice.
 
-An older sample can lose its species label when the criteria for assigning names change. Its assembly may still be present in the collection. Keeping a dated source for each taxonomic assertion lets us distinguish reclassification from a change in sampling. Similarly, if an annotation is missing or failed, an apparent absence of a gene remains unresolved.
+We know which releases the combined file covers. Without a record of when each assembly first appeared, we cannot assign it to an individual batch.
+
+A change to an existing record can also affect a comparison between years. For instance, taxonomists may revise the criteria for assigning a species name. An assembly may then appear without its earlier species name even though nobody removed the assembly. Keep the source and date of each classification so that you can distinguish a change in classification from a change in sampling. Likewise, if the annotation failed or is missing, you cannot infer that a gene was absent.
 ## Local workflow
-The Linux command `python -m pilot collect` imports local metadata and linked tables into Parquet and inventories existing PanMAN archives. It treats each archive as an opaque file. A registry entry documents who supplied it, its declared scope and the bytes we have. It makes no assertion that a particular assembly occurs in that file. The workflow does not build, decode or query a PanMAN.
+On Linux, use `python -m pilot collect` to import local metadata files and any related tables. You specify the files and their sources in a text file called a *plan*. The program writes a separate compressed table in Parquet format for each input. We call each of these tables a *partition*. After checking the tables, the program writes their names and locations to `catalogue.json`. This file is the *manifest*. Consult it to see which partitions belong to the current version of the catalogue.
 
-For this stage the dependency is simple. Each metadata input produces an independent partition. The published catalogue lists the partitions that belong together. Python and DuckDB are sufficient, and the records of completed work live beside the outputs, so resuming a build is independent of a workflow engine’s run history.
+If you interrupt the import, you can run the same command again. The program stores the information needed to check each completed partition alongside the partition itself. You need only Python and DuckDB, the database software used by the pilot. You can resume the import without a separate workflow engine.
+
+You can also register existing pangenome archives in PanMAN format. The program records the supplier and the releases you specify, together with the file size and checksum. It does not build or decode these archives. To find out whether a particular assembly occurs in one, you would need to examine the archive separately.
 ### Reproduce the linked tables
-After installing the pilot, run the following command in the repository root. The [study plan](https://github.com/leomrtns/microbial-catalogue/blob/main/pilot/expanded.toml) identifies each source and the SHA-256 digest of its input. The command fetches missing files from the cited GitHub revisions into `../atb-metadata` and `../pilot-expansion`, builds the catalogue twice to check reuse and writes a new report.
+After installing the pilot, run the command below from the repository root. In the [study plan](https://github.com/leomrtns/microbial-catalogue/blob/main/pilot/expanded.toml) we give a source and a SHA-256 checksum for each input. With `--download`, the program retrieves any missing files from the specified GitHub revisions and saves them in `../atb-metadata` and `../pilot-expansion`.
+
+The program runs the import twice so that you can see which tables it reused on the second run. With `--audit`, it also reads each input independently and compares the values, in row order, with the saved table. For MITE this comparison starts with the tables of identifiers and citations extracted from the original files.
 
 ```sh
 # Keep the reusable catalogue separate from the report for this run.
@@ -33,9 +51,13 @@ After installing the pilot, run the following command in the repository root. Th
 python -m pilot.expanded ../linked-catalogue ../linked-report --download --audit
 ```
 
-After the first download, omit `--download` to run offline. A subsequent report requires a new destination. Keep the catalogue directory to reuse the partitions. Omit `--audit` for routine use or set `--scratch` to an existing directory on the internal drive. The fixed study refuses to supersede a different set of ATB inputs. See the [linked metadata study](results.md#linked-metadata) for the expected outputs, the material that can be checked offline and the terms of reuse. The original [ATB workflow](catalogue.md#run-with-the-published-metadata) remains available separately.
+The first path names the catalogue. Keep using that directory if you want to reuse the same partitions. The second names the report directory. Choose a new one for each run. If the existing catalogue contains different ATB inputs, the program stops to avoid replacing them. In that case choose a new catalogue directory too.
 
-To count the MIBiG accessions associated with each group of MITE entries, query the links directly. Joining every reference first would give more rows to associations with several citations. A left join retains entries whose source lists no link.
+Once you have all the inputs you can omit `--download` and work offline. Omit `--audit` if you do not need to compare every field again. To put temporary files on the internal drive, use `--scratch` with an existing directory on that drive. See the [study of linked metadata](results.md#linked-metadata) for the expected results, the checks you can repeat offline and the terms of reuse. For ATB alone, use the [original ATB instructions](catalogue.md#run-with-the-published-metadata).
+
+For each status in MITE, how many enzyme entries are there? How many distinct accessions in MIBiG, a database of characterised biosynthetic gene clusters, did the MITE authors associate with those entries?
+
+We start with the complete list of MITE entries and look up the corresponding pairs of identifiers. With a left join we keep the entry even if the authors listed no MIBiG accession for it. We have no need for the table of citations here. Including it would give us several rows for a pair supported by several publications.
 
 ```python
 from pilot.collection import open_collection
@@ -51,15 +73,19 @@ with open_collection("../linked-catalogue") as db:
     """).fetchall())
 ```
 
-An accession may occur in both groups. To count distinct accessions overall, repeat the count on the combined rows rather than adding the subtotals.
+The first value in each row is the status, followed by the number of distinct MITE entries and the number of distinct MIBiG accessions. The same accession can occur in both groups. For the overall number of accessions, count distinct identifiers across all the rows. Adding the two subtotals would count some clusters twice.
 ### Adding tables
-A `[[table]]` entry in a collection plan declares a unique `name`, a local `file`, its `source` and the expected `sha256`. Supply a `key` listing the columns that uniquely identify a row, except for the five [predefined tables](catalogue.md#recording-biosynthetic-regions). For each reference, `columns` must match the complete key of the parent `table` in order. The expanded plan uses the pair `mibig_id` and `mite_id` to identify the association supported by each citation. Either identifier alone would lose that specificity.
+Add a `[[table]]` entry to the plan for each supplementary table. Give it a unique `name`, the path to the local `file`, a `source` and the expected SHA-256 checksum in `sha256`. In `key`, list the columns that together identify one row. You can omit `key` for the five [predefined tables](catalogue.md#recording-biosynthetic-regions).
 
-The importer reads CSV and TSV files, optionally compressed with gzip. It preserves fields as text and maps empty cells to null. For a headerless file, list every column in `columns` in source order. Use lowercase names beginning with a letter, followed by letters, digits or underscores. Set `rows` to check a published count. An empty table requires `rows = 0`. The importer rejects missing keys, repeated keys and unmatched references. Even after publication, the original files remain separate from the saved Parquet tables.
+To refer to a row in another table, specify the parent `table` and list the corresponding `columns` in the same order as the parent’s entire key. In the plan above, a citation refers to both a MIBiG cluster and a MITE entry. Either identifier on its own could refer to several different pairs.
 
-A restart verifies the digests of both input and saved files. Each published table retains its name and source. To retain multiple editions of a supplementary table, use distinct names with explicit keys. Keep a separate catalogue directory for changes to a predefined table. The corresponding source notes describe which outputs can be shared.
+You can supply comma-separated (CSV) or tab-separated (TSV) files, with or without gzip compression. The importer reads values as text and treats empty cells as null. If a file has no header, list the column names in source order in `columns`. Begin each name with a lower-case letter and use only lower-case letters, digits or underscores.
+
+You can specify the expected row count in `rows`. For an empty table you must set `rows = 0`. The importer rejects missing or repeated keys and any reference for which it cannot find the parent row. It leaves the original files in place when it writes the Parquet tables.
+
+On restart the program recalculates the checksums of the inputs and the saved tables. Each supplementary table keeps its original name and source. To keep several editions, give each a different name and state its key explicitly. If you change a predefined table, use a separate catalogue directory. Check the terms in the source notes before sharing the outputs.
 ### Run with the published metadata
-Follow the installation instructions for Python 3.11 or later and DuckDB. Run the following commands in the repository root with the virtual environment active. The supplied [TOML plan](https://github.com/leomrtns/microbial-catalogue/blob/main/pilot/atb.toml) expects the compressed table in `../atb-metadata`. This download contains the combined metadata only. The plan pins the SHA-256 digest of the 12,121,411-byte source.
+If you only need the ATB metadata, install DuckDB under Python 3.11 or later, activate the virtual environment and run the commands below from the repository root. The [plan in TOML format](https://github.com/leomrtns/microbial-catalogue/blob/main/pilot/atb.toml) specifies the path to the combined table in `../atb-metadata` and the SHA-256 checksum of the original 12,121,411-byte file. The download contains only the combined metadata.
 
 ```sh
 # Keep the public table and all generated outputs outside the repository.
@@ -80,9 +106,13 @@ python -m pilot collect pilot/atb.toml ../local-catalogue
 python -m pilot collect pilot/atb.toml ../local-catalogue
 ```
 
-Compare the first run’s record count with the source inventory. A new catalogue built from this file should report one partition built. The second should report `parts_built: 0`, `parts_reused: 1` and `published: false`. A first run with no registered PanMAN files is complete for this metadata source. Use `python -m pilot --scratch /path/to/local/scratch collect …` with an existing local directory if the destination is on USB. Allow space for two temporary uncompressed CSV copies, Parquet output and DuckDB spill files.
+Compare the number of records in the first report with the source inventory. For a new catalogue, expect one new partition. You do not need any PanMAN files to complete this import. In the second report, look for `parts_built: 0`, `parts_reused: 1` and `published: false`. The program reused the existing partition and left the catalogue manifest unchanged.
+
+If the destination is on a USB drive, you can put temporary files on the internal disk with `python -m pilot --scratch /path/to/local/scratch collect …`. Use a directory that already exists. Allow space for two uncompressed CSV copies, the Parquet output and any temporary files DuckDB writes when it runs short of memory.
 ### Extend the plan
-Paths resolve relative to the plan. Keep a personal copy outside Git and adjust its paths if you move it. Each `[[metadata]]` table describes one file with a `source` citation and the `releases` it covers. For separate inputs, give r0.2 and 2024-08 their own entries in chronological order. For a combined source use the supplied plan. Once a compatible May increment is available locally, append the following entry to the plan, replacing the path and citation with the details of that export.
+The program interprets relative paths from the directory containing the plan. If you keep a personal copy outside Git, adjust the paths accordingly. Each `[[metadata]]` entry describes a single file. Cite its origin in `source` and list the batches it covers in `releases`.
+
+For separate files, enter r0.2 and 2024-08 in chronological order. For a combined export use the supplied plan. If you obtain a compatible file containing only the May 2025 additions, append the entry below. Substitute the path and citation for your export.
 
 ```toml
 # Include only the additional records in this file.
@@ -92,9 +122,11 @@ file = "may-increment.csv"
 source = "Replace with the source and date of the local export"
 ```
 
-A CSV follows the [snapshot schema](snapshots.md#input-format). A gzip-compressed TSV with suffix `.tsv.gz` may start with `genome` or `record_id`. The importer calls this column `record_id` and preserves the remaining values as text. Stable assembly identifiers must be unique across these partitions. Row numbers from a preview are unsuitable. The column `source_batch` is reserved for the scope of the input. The command checks the batch declarations and overlapping IDs. Completeness still depends on the source.
+A CSV must follow the [snapshot format](snapshots.md#input-format). In a gzip-compressed table with tabs between fields and the suffix `.tsv.gz`, you can use either `genome` or `record_id` for the first column. The importer names it `record_id` in the saved table and preserves the other values as text.
 
-For an existing PanMAN with documented ATB provenance, the optional entry below illustrates the fields. Supply the actual label, file, source and release scope. The label identifies this particular file throughout its lifetime. The public PanMANs described by [Walia et al. (2026)](#ref-walia-2026) have their own provenance and should not be labelled as ATB archives on the basis of shared species.
+Use stable assembly identifiers. The row numbers in a preview apply only to that preview. Reserve the column name `source_batch` for the releases covered by the input. The program rejects overlapping identifiers across partitions and checks the order of the batches you list. You still need to check with the source that you have all the records for each batch.
+
+If you have a PanMAN archive with documented ATB provenance, you can register it as in the example below. Replace the label, path, source and list of releases with those for your file. Use the same label for that file throughout its lifetime. [Walia et al. (2026)](#ref-walia-2026) describe public PanMAN archives from other sources. Finding the same species in one of these archives and in ATB would be insufficient reason to label the archive as an ATB collection.
 
 ```toml
 # Register an existing local archive. A release label describes its source.
@@ -105,11 +137,13 @@ source = "Replace with the archive citation or local provenance record"
 releases = ["r0.2", "2024-08"]
 ```
 
-Either type of entry can include `sha256` when a trusted digest is available. The program records an observed digest in all cases. Registering a file does not establish its licence or validate its internal format.
+For both `[[metadata]]` and `[[panman]]` you can include `sha256` if you have a checksum from a trusted source. The program records a checksum for each file in either case. You must check the licence separately. Registration involves no validation of the internal format of a PanMAN archive.
 ## Make a small study view
-For the supplied ATB plan, the [Python interface](https://github.com/leomrtns/microbial-catalogue/blob/main/pilot/collection.py) opens two public DuckDB relations. Plans with supplementary tables also expose a view for each table. In `records`, columns absent from a partition appear as null. The `panman` relation contains one row per registered archive. Joining these tables by release alone would wrongly associate every record with every archive from that release.
+With the supplied ATB plan, you can use the [Python interface](https://github.com/leomrtns/microbial-catalogue/blob/main/pilot/collection.py) to query two tables in DuckDB. In `records` you can read the assembly metadata across all partitions. Where a column is absent from a partition you will see nulls in that column. The `panman` table lists one row per registered archive. If you join the two tables on release alone, you will associate every assembly with every archive from that release, regardless of which assemblies are actually in each archive.
 
-The following example measures the completeness of country and year in the Forde export. It creates a temporary view for one question and leaves the published records intact. The literal `NA` means missing in this specific source. The importer preserves it because other sources may use different conventions.
+For each supplementary table in the plan, you can also query a *view*, a named query that you can read as a table.
+
+To find out how many assemblies in the Forde export have both a country and a collection year, we create a temporary view. In this export the authors used the text `NA` for missing values. The importer preserves that text because the convention varies from one source to another. We exclude `NA` and empty cells in this query and leave the original table unchanged.
 
 ```python
 from pilot.collection import open_collection
@@ -132,9 +166,9 @@ with open_collection("../local-catalogue") as db:
     print(db.execute("SELECT label, releases, bytes FROM panman").fetchall())
 ```
 
-The first count gives the number of eligible assemblies and the second gives the denominator. Their difference counts excluded assemblies once, even if both fields are missing. Compare these counts with the joint distribution in the study of ATB metadata.
+The first number is the count of assemblies with both fields recorded. The second is the total number of assemblies. Subtract the first from the second to count each excluded assembly once, even if both fields are missing. You can compare these counts with the table of country and year in the ATB study. The final line lists the registered archives. If you registered none, you should see `[]`.
 
-To keep a small study extract on disk, the next example saves the original identifiers and the two attributes for a single year. It records the selection alongside the input manifest. Run it against a published catalogue while no new build is in progress. The new directory is deliberately created once so that a later study cannot overwrite it accidentally.
+To keep the records from 2020 with a reported country, run the next example when nobody is updating the catalogue. Alongside the selected rows, save the query you used and a copy of the catalogue manifest. You can then identify the source of each record and see why you included it. The command `study.mkdir()` fails if that directory already exists, so you cannot accidentally replace an earlier extract.
 
 ```python
 from pathlib import Path
@@ -157,19 +191,23 @@ with open_collection(root) as db:
     copyfile(root / "catalogue.json", study / "parent.json")
 ```
 ### Resume and audit
-Keep the whole output directory. The active `catalogue.json` refers to immutable snapshots under `parts/`. Run `collect` again with the same output directory after an interruption or a change to the plan.
+Keep the entire catalogue directory. In `catalogue.json` you can find the names of the partitions in use. Their contents stay unchanged under `parts/`. After an interruption or a change to the plan, run `collect` again with the same catalogue directory.
 
 | Event | Work performed |
 | --- | --- |
-| Unchanged metadata | Check the input and cached Parquet digests. Reuse the partition without parsing the source again. |
-| New or corrected metadata | Import only unseen input bytes for the given format. Check for overlap and reject replacements that lose previously published IDs. |
-| New PanMAN file | Record its digest and size. Leave the metadata partitions in place. |
-| Unchanged PanMAN file | Reuse its digest if the path, device, inode, size and modification and status-change times agree. Use `collect PLAN OUTPUT --verify` to rehash every archive. |
-| Interrupted import or conflicting IDs | The previous publication stays active. Finished partitions remain available to the next run. |
+| Unchanged metadata | The program checks the input and Parquet checksums and reuses the partition without parsing the source again. |
+| New or corrected metadata | The program imports files whose contents or format are new to the catalogue. It rejects overlapping IDs and any replacement that would remove existing IDs. |
+| New PanMAN file | The program records the checksum and size of the archive. No metadata need importing again. |
+| Unchanged PanMAN file | The program reuses the checksum if the path, device, inode, size and times of modification and status change all agree. |
+| Interrupted import or conflicting IDs | You can still use the previous version of the catalogue. On the next run you can reuse any completed partitions. |
 
-The default archive check saves reads on the USB drive. Use a full audit to detect changes that filesystem metadata might miss. If bytes change under a registered label, retain or restore the original and give the replacement its own label. The plan must retain previously published releases and registered labels. To accept a source that legitimately withdraws records, review the differences and use a fresh destination.
+By default the program avoids reading large archives from the USB drive again when their file attributes are unchanged. To detect changes that those attributes might conceal, use `collect PLAN OUTPUT --verify`. The program will read each archive and calculate its checksum again. If the contents have changed under a registered label, retain or restore the original and give the replacement a new label.
 
-A checksum failure in a published partition means the local copy needs attention. Keep the source and manifest and rebuild in a fresh directory. Publication replaces the manifest atomically after validation. It cannot repair damaged files or recover missing external archives. For corrections to existing observations, compare complete snapshots before accepting a replacement source. Save the plan and published manifest alongside any study extract to identify exactly which inputs contributed.
+When updating the plan, retain all previously included releases, supplementary tables and registered labels. If a supplier has withdrawn records, review the differences and import the new version in a fresh directory.
+
+If the checksum of a saved partition differs from the recorded value, preserve the source files and manifest. Rebuild the catalogue in a fresh directory. After validation, the program replaces the old manifest with the new one in a single operation. This protects the old manifest during an interrupted import. It cannot restore damaged files or missing external archives.
+
+If the supplier corrects existing observations, compare complete snapshots before accepting the replacement. Save the plan and the corresponding manifest with each study extract so that you know exactly which inputs you used.
 ## References
 <a id="ref-hunt-2024"></a>Hunt et al. (2024). [AllTheBacteria, bacterial isolate genomes from public sequencing archives]. *bioRxiv, preprint*. [doi:10.1101/2024.03.08.584059](https://doi.org/10.1101/2024.03.08.584059)
 

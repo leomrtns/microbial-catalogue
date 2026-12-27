@@ -1,28 +1,32 @@
 # Work with snapshots
-If a location first appears in a later export, was a new sample added or was an existing sample described more fully? To tell the difference we need a consistent record identifier across exports. A snapshot preserves the complete state of one table at a particular time. Save each version in a new directory. For the AllTheBacteria base and its additive releases use the cumulative workflow described in the next chapter.
-## Input format
-Use a UTF-8 CSV with a header. Start with `record_id`, followed by at least one metadata column. Column names start with a lowercase letter and contain only lowercase letters, digits and underscores.
+Suppose you find a country in this year’s export that was missing from last year’s. Did someone add a sample from that country, or supply the location for a sample already in the collection? To tell the difference, compare the identifiers in the two exports. This works only if each identifier refers to the same record in both versions.
 
-- Each ID must be unique within the file, nonempty and free of surrounding whitespace. Leading zeroes matter.
-- All values are read as text. Empty fields become null. Literal `NA` and partial dates stay as written.
-- Keep distinct observations under distinct IDs. A repeated ID within one version fails validation before the snapshot is published.
-- A missing field value does not establish a biological absence.
+A *snapshot* is a copy of a complete table as it stood at a particular time. Save each snapshot in a new directory. Some publishers distribute only the additions since the last release. For AllTheBacteria, for example, you need the original release and the subsequent additions. The next chapter explains how to combine them.
+## Input format
+Prepare a comma-separated file (CSV) in UTF-8 with a header and at least one data row. Name the first column `record_id` and include at least one metadata column. Give each column a different name. Start with a lower-case letter and use only lower-case letters, digits and underscores.
+
+- Give each observation a distinct identifier. Keep any leading zeroes. The program reads identifiers as text, so `0001` and `1` are different identifiers.
+- Leave no spaces or other whitespace at either end of an identifier. The program rejects the import if any identifier is missing or repeated within the file.
+- The program reads the other fields as text too. It preserves partial dates and the literal string `NA`. An empty cell becomes a null value.
+- If a cell is empty, check whether anyone assessed the biological attribute in question. You cannot conclude from a missing value that the attribute was absent.
 ## Save a version
+From the repository root, with the pilot installed, supply the path to your CSV and a directory for the new snapshot. The example uses a preview of European Nucleotide Archive (ENA) metadata. If the output directory already exists, the program stops.
+
 ```sh
-# Save the existing preview as a checked Parquet table in a new directory.
+# Import the preview and save the table and its description together.
 python -m pilot snapshot ../atb-metadata/metadata-preview.csv ../preview-v1
 ```
 
-The command copies the input to scratch space in a single pass while computing its SHA-256 digest. DuckDB ([Raasveldt and Mühleisen, 2019](#ref-raasveldt-2019)) writes and validates the Parquet table locally. The program then publishes two files together in a new directory.
+The program copies the source file to temporary storage and calculates a SHA-256 checksum as it reads the file. DuckDB ([Raasveldt and Mühleisen, 2019](#ref-raasveldt-2019)) writes a compressed table in Parquet format. The program then reads the table back to check the identifiers, count the rows and count empty cells in each field. Only after these checks succeed does it put the two files below in the new directory.
 
 | File | Contents |
 | --- | --- |
 | `records.parquet` | The input rows as text columns with Zstandard compression |
 | `manifest.json` | Version name, import time in UTC, source filename, SHA-256 digests, sizes in bytes, row count and missing counts by field |
 
-The version name is the output directory name. The timestamp records the import time. The source release date is separate information and should be preserved in your table or accompanying notes.
+In `manifest.json` the version name is the name of the output directory. Under `created_utc` you can find the date and time of import. Keep the original release date separately in your table or in your notes.
 ## Compare versions
-Only compare independent exports if the same IDs refer to the same observations. Replace these directory names with your two snapshot paths. The downloader's preview IDs are local to the preview and cannot be used to match records.
+Use this command with the directories of two complete snapshots, giving the earlier version first. If you created previews with the downloader, their identifiers refer to positions in each preview. You cannot use those identifiers to match observations across exports.
 
 ```sh
 # Count differences between two saved tables using their shared identifier scheme.
@@ -37,9 +41,15 @@ python -m pilot compare ../earlier-version ../later-version
 | `lost` | A value became empty |
 | `new_fields`, `dropped_fields` | A column appeared or disappeared from the schema |
 
-The comparison verifies the Parquet checksums before reading the data. It reports field changes only for shared IDs and shared columns. It never picks a preferred value. Comparing a full file with a file containing only additions will make earlier records appear removed.
+Before comparing the tables, the program recalculates the checksum of each Parquet file and checks it against the corresponding manifest. It then matches records by identifier. The counts under `fields` apply only to columns and records present in both versions.
+
+There is a third explanation for the appearance of a country in a later export. Someone may have corrected an earlier, nonempty value. Look under `added` for the number of new records. Under `fields`, find the entry for `country`. The count under `filled` is the number of previously empty cells that now contain a value. Under `changed` you can see how often someone replaced one nonempty value with another.
+
+These are totals for all countries. To find out which records concern a particular country, inspect the two tables. You decide which value to use if the sources disagree.
+
+If the second file contains only new records, every earlier record will appear to have been removed. Check how the publisher defines a release before interpreting the counts.
 ## Use Python
-Use an existing input file and a fresh output directory. The variable `source` gives the path to the CSV. The second argument to `snapshot` names the new directory. The function returns a dictionary, `manifest`, which describes exactly the rows read from the file.
+You can also import a file from Python. In the example below `source` is the path to an existing CSV. As on the command line, choose a directory that does not yet exist. The `snapshot` function returns the contents of `manifest.json` as a Python dictionary.
 
 ```python
 from pathlib import Path
@@ -53,6 +63,6 @@ manifest = snapshot(source, Path("../preview-python"))
 print(manifest["source_sha256"], manifest["rows"], manifest["missing"])
 ```
 
-If a checksum fails, check the original CSV and the manifest. Preserve the affected version and reimport the original file to a new directory. A checksum detects changes relative to the manifest. It does not authenticate the publisher.
+If the checksum of a saved table differs from the one in the manifest, keep the affected version while you investigate. Check the original CSV against the source checksum in the manifest before you import it again in a new directory. Even a matching checksum cannot establish who supplied the original file.
 ## References
 <a id="ref-raasveldt-2019"></a>Raasveldt and Mühleisen (2019). DuckDB: an embeddable analytical database. *Proceedings of SIGMOD, 1981–1984*. [doi:10.1145/3299869.3320212](https://doi.org/10.1145/3299869.3320212)

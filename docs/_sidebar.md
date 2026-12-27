@@ -1,31 +1,35 @@
 - [Title page](/)
-- I. Microbial databases
+- I. Genomic resources
   - [1. Microbial genomics](introduction.md)
   - Genomes and environments
     - [2. Genome collections](genomes.md)
     - [3. Logan and Logan50](logan.md)
     - [4. Metagenomes](metagenomes.md)
     - [5. Host microbiomes](gut.md)
-  - Genes and their functions
-    - [6. Families and orthology](families.md)
-    - [7. Pangenomes](pangenomes.md)
-    - [8. Biosynthetic gene clusters](clusters.md)
-    - [9. Clinical microbiology](specialist.md)
+  - Specialised collections
+    - [6. Markers and domains](markers.md)
+    - [7. Biosynthetic gene clusters](clusters.md)
+    - [8. Clinical microbiology](specialist.md)
   - Comparing collections
-    - [10. Metadata and sampling](sampling.md)
-    - [11. Coverage and reuse](databases.md)
-- II. Catalogue design
-  - [12. Samples, loci and families](design.md)
-  - [13. Storage and retrieval](storage.md)
-  - [14. Phylogenomic inference](inference.md)
-- III. Software and results
+    - [9. Sampling and metadata](sampling.md)
+    - [10. Coverage and reuse](databases.md)
+- II. Comparative genomics
+  - [11. Families and orthology](families.md)
+  - [12. Pangenomes](pangenomes.md)
+  - [13. Phylogenomic inference](inference.md)
+  - [14. Copies and lineages](research.md)
+- III. Building a catalogue
+  - [15. Samples, loci and families](design.md)
+  - [16. Storage and retrieval](storage.md)
   - Metadata pilot
-    - [15. Installation and tests](quickstart.md)
-    - [16. Downloading metadata](download.md)
-    - [17. Comparing snapshots](snapshots.md)
-  - [18. Catalogue workflow](catalogue.md)
-  - [19. Empirical results](results.md)
-  - [20. Sources and licences](sources.md)
-- IV. Research decisions
-  - [21. Choices and open questions](decisions.md)
+    - [17. Installation and tests](quickstart.md)
+    - [18. Downloading metadata](download.md)
+    - [19. Comparing snapshots](snapshots.md)
+    - [20. Catalogue workflow](catalogue.md)
+- IV. Empirical studies
+  - [21. Reading public inventories](inventories.md)
+  - [22. Analysing metadata](results.md)
+  - Appendices
+    - [A. Sources and licences](sources.md)
+    - [B. Research decisions](decisions.md)
 - [GitHub repository](https://github.com/leomrtns/microbial-catalogue)

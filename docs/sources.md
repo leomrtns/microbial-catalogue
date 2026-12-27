@@ -1,9 +1,11 @@
 # Data sources
-The pilot uses the CSV that you supply. For an ENA preview, keep the original table name, its SHA-256 digest and the release notes. The chapter on downloading metadata lists the dated sources and the columns included in a preview.
+The provenance of a table includes the original distribution and each change made before import. The pilot uses the CSV that you supply. For a collection such as AllTheBacteria, cite the study by [Hunt et al. (2024)](#ref-hunt-2024) and identify the particular export. For an ENA preview, keep the original table name, its SHA-256 digest and the release notes. The chapter on downloading metadata lists the dated sources and the columns included in a preview.
+
+In each chapter the author and year lead to a bibliographic entry. A description in square brackets identifies the subject of a paper when its exact title has not been verified. The publication identifier distinguishes the work from other accounts of the same resource.
 ## Release membership and observation dates
 The source table date records when the metadata were retrieved. A collection date describes the observation itself and may have only year or month precision. Different snapshots can describe the same run. See ATB's [metadata history](https://github.com/AllTheBacteria/ATB_website/blob/main/src/content/docs/docs/metadata_sqlite.md#L57-L88).
 ## Linked tables
-The [expanded plan](https://github.com/leomrtns/microbial-catalogue/blob/main/pilot/expanded.toml) records the revision and digest for each imported table. The [report](https://github.com/leomrtns/microbial-catalogue/tree/main/results/linked-metadata) includes the source and output digests. Access to all six original input files was possible without payment or registration.
+The [expanded plan](https://github.com/leomrtns/microbial-catalogue/blob/main/pilot/expanded.toml) records the revision and digest for each imported table. The [report](https://github.com/leomrtns/microbial-catalogue/tree/main/results/linked-metadata) includes the source and output digests. Access to the six original input files required neither payment nor registration at the time of the study. The right to redistribute each file depends on its own terms.
 
 | Source | Files shared with the report |
 | --- | --- |
@@ -39,7 +41,7 @@ Hashes cover the exact input bytes and the three UTF-8 CSVs with LF line endings
 ## Upstream licences
 The PanGraph diagram in the chapter on pangenomes is reproduced unchanged from the [Neher Lab glossary](https://github.com/neherlab/pangraph/blob/c6c3c5df61743b0cd725d2024db6c6d1828fbb5b/docs/docs/glossary.md) under the [documentation licence](https://github.com/neherlab/pangraph/blob/c6c3c5df61743b0cd725d2024db6c6d1828fbb5b/LICENSE).
 
-The [CLI](https://github.com/AllTheBacteria/atb-cli/blob/cce6a82ac6b1a878cb3efb54aa760c74895cbfca/LICENSE) and [paper](https://github.com/AllTheBacteria/atb-paper/blob/98181f8429bddbb1bf98d3a70c1ce8651633f869/LICENSE) use the same MIT terms. The three notices below cover the ATB inventory, the ATB figure and supplementary data and the PanGraph diagram respectively.
+The [CLI](https://github.com/AllTheBacteria/atb-cli/blob/cce6a82ac6b1a878cb3efb54aa760c74895cbfca/LICENSE) and [supplementary data](https://github.com/AllTheBacteria/atb-paper/blob/98181f8429bddbb1bf98d3a70c1ce8651633f869/LICENSE) use the same MIT terms. The three notices below cover the ATB inventory, the ATB figure and supplementary data and the PanGraph diagram respectively.
 
 ```text
 MIT License
@@ -66,3 +68,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+## References
+<a id="ref-hunt-2024"></a>Hunt et al. (2024). [AllTheBacteria, bacterial isolate genomes from public sequencing archives]. *bioRxiv, preprint*. [doi:10.1101/2024.03.08.584059](https://doi.org/10.1101/2024.03.08.584059)

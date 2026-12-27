@@ -1,5 +1,5 @@
 # Download public metadata
-For country and year alone, the Forde group’s curated table covers the AllTheBacteria (ATB) releases of interest in a compressed file of about 12 MB. It omits the original date and location strings. The snapshot command expects a CSV with a `record_id` column, so it cannot import this compressed tab-separated table directly. The [collection command](catalogue.md#run-with-the-published-metadata) can read it using the supplied ATB plan.
+A comparison by year and country can use the Forde group’s curated AllTheBacteria (ATB) metadata. For a study of uncertainty in the date or the place of collection, the original text matters. Those strings are absent from the curated table. For the scope of the assembly project, see [Hunt et al. (2024)](#ref-hunt-2024). The snapshot command expects a CSV with a `record_id` column, so it cannot import this compressed tab-separated table directly. The [collection command](catalogue.md#run-with-the-published-metadata) can read it using the supplied ATB plan.
 
 Use the [Python downloader](https://github.com/leomrtns/microbial-catalogue/blob/main/pilot/download_metadata.py) on a computer with access to the Open Science Framework (OSF). It fetches historical European Nucleotide Archive (ENA) metadata published by ATB. You can check geography and collection dates without your Bakta or FASTA archives.
 ## Run on Linux
@@ -67,4 +67,6 @@ The script stops on an HTTP denial. It never retries automatically. After an int
 
 A successful run replaces the summary for the selected files. Only `--preview` updates the CSV. After a failed run, earlier reports may remain. Check the exit status before sharing. SHA-256 values detect changes to files listed in the previous report. They are locally calculated, not publisher signatures.
 
-The tests described under validation cover local files and interrupted transfers. We have yet to verify a live download from OSF.
+The tests cover local files and interrupted transfers. A live download from OSF remains unverified. The empirical study of country and year uses the Forde group’s curated table and can be repeated independently of OSF.
+## References
+<a id="ref-hunt-2024"></a>Hunt et al. (2024). [AllTheBacteria, bacterial isolate genomes from public sequencing archives]. *bioRxiv, preprint*. [doi:10.1101/2024.03.08.584059](https://doi.org/10.1101/2024.03.08.584059)

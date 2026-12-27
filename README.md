@@ -1,17 +1,17 @@
 # Microbial Catalogue
 [Microbial Gene Catalogues](https://leomrtns.github.io/microbial-catalogue/) is a handbook of genomic resources, comparative genomics and phylogenomic applications. The [review of microbial databases](docs/introduction.md) can be read independently of the software.
 
-The review compares [coverage and reuse](docs/databases.md), including how well different collections preserve variation among bacterial isolates. The [AllTheBacteria (ATB) example](docs/sampling.md#country-and-collection-year-in-atb) shows how requiring a recorded country changes which collection year appears better represented. Other chapters examine the storage requirements of Logan50 and the relationship between pangenomes and gene families. Commented examples accompany the review, along with proposed analyses using guenomu, genefam-dist and other phylogenetic methods.
+The [comparative genomics chapters](docs/families.md) consider how gene families, pangenomes and phylogenies represent variation among isolates. [Which copy represents a lineage?](docs/research.md) connects the choice of a ribosomal marker to research questions for guenomu, genefam-dist, Obuina and Curupixá.
 
-The [catalogue design](docs/design.md) and [research decisions](docs/decisions.md) explain why we want one local collection from which to select records for individual healthcare studies. The [expanded pilot](docs/catalogue.md#reproduce-the-linked-tables) stores ATB metadata, Genome Taxonomy Database (GTDB) classifications and published MITE links to MIBiG in separate Parquet tables. It reuses completed partitions and records the provenance of existing PanMAN archives.
+The [catalogue design](docs/design.md) and [research decisions](docs/decisions.md) explain why we want one local collection from which to select records for individual healthcare studies. The [expanded pilot](docs/catalogue.md#reproduce-the-linked-tables) stores assembly metadata, genome classifications and published associations in separate Parquet tables. It reuses completed partitions and records the provenance of existing PanMAN archives.
 ## Published results
-The [linked metadata results](results/linked-metadata/) include 901,341 GTDB classifications and 357 published links between MITE and MIBiG. The [audit](docs/results.md#linked-metadata) compared 5,689,246 rows with their sources across six tables. The ATB catalogue still contains 2,440,377 assemblies. The quality subset, reference collection and citations overlap or count different things.
+The [study index](studies/README.md) identifies the scripts, data, checksums and limitations of each comparison. The [inventory examples](docs/inventories.md) include the cost of retaining Logan50 membership records. The [AllTheBacteria study](docs/results.md#cumulative-atb-metadata) examines how requiring a recorded country changes a comparison between collection years. The [linked study](docs/results.md#linked-metadata) explains why classifications, quality subsets and citations have different denominators.
 
-The [ATB pilot results](results/atb-202408/) include country and year coverage for 2,440,377 assemblies, the study selection and checksums for both Parquet outputs. See the [validation notes](docs/results.md#cumulative-atb-metadata) for the source and checks.
-
+The [ATB outputs](results/atb-202408/) include coverage summaries, the study selection and checksums for both Parquet outputs. The [linked outputs](results/linked-metadata/) include the open GTDB and MITE tables, source audit and restart records. Run `python studies/check.py` after installation to check the archived evidence offline. The full source comparison requires external inputs.
+## Software
 The current [Python pilot](pilot/) tracks how metadata changes between releases. It saves checked Parquet snapshots, reports missing values, and distinguishes corrections from records that appear or disappear. The [original research notes and three exploratory files](https://github.com/leomrtns/microbial-catalogue/tree/3d7f5ac2799dc3c049d873aa2aab9bcaaa97184f) remain available in the Git history.
 
-[Download public metadata](docs/download.md) · [Run the pilot](docs/quickstart.md) · [Snapshot format and Python API](docs/snapshots.md) · [Validation status](docs/results.md) · [Data sources and licences](docs/sources.md)
+[Download public metadata](docs/download.md) · [Run the pilot](docs/quickstart.md) · [Snapshot format and Python API](docs/snapshots.md) · [Empirical studies](docs/results.md) · [Data sources and licences](docs/sources.md)
 ## Run a small metadata pilot
 Use Python 3.11 or newer. Start from the repository root with a small CSV from your own records or a reviewed preview from the [metadata downloader](docs/download.md).
 
@@ -34,6 +34,8 @@ The [handbook](docs/README.md) includes the figures for offline reading and cove
 python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-The site includes the core theme, runtime, and search plugin from [Docsify 5.1.0](https://www.npmjs.com/package/docsify/v/5.1.0) under its [MIT licence](docs/vendor/docsify-5.1.0/LICENSE). Reading and searching the local guide works offline.
+The site includes the core theme, runtime, and search plugin from [Docsify 5.1.0](https://www.npmjs.com/package/docsify/v/5.1.0) under its [MIT licence](docs/vendor/docsify-5.1.0/LICENSE). The [Prism 1.30.0 components](docs/vendor/prismjs-1.30.0/LICENSE) provide syntax highlighting. Reading, searching and highlighting work offline.
+
+Edit [references.bib](references.bib) to update a publication. Use `python tools/references.py` to rebuild all chapter lists and `python tools/references.py --check` to check for stale entries. Square brackets indicate a short description of a work where the exact title has yet to be verified.
 
 GitHub Pages publishes this directory using **Deploy from a branch** with `main` and `/docs` selected. The published handbook uses the same navigation and local assets.

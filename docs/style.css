@@ -268,3 +268,43 @@ body[data-page="README.md"]::before { opacity: .68; }
 @media (max-width: 540px) {
   .markdown-section .comparison > div { flex-wrap: wrap; gap: 0 .5rem; }
 }
+
+/* Docsify maps Prism tokens to these colours. An opaque page keeps contrast
+   independent of the manuscript drawing underneath the code. */
+.markdown-section pre[data-lang] {
+  --codeblock-bg: #f5f8f4;
+  --codeblock-color: #213936;
+  --codeblock-comment: #516660;
+  --codeblock-keyword: #6d318b;
+  --codeblock-function: #155699;
+  --codeblock-selector: #006044;
+  --codeblock-tag: #973a1d;
+  --codeblock-operator: #70452b;
+  --codeblock-variable: #824112;
+  --codeblock-important: #a42a43;
+  --codeblock-punctuation: #465654;
+}
+.markdown-section pre .token.class-name { color: var(--codeblock-function); }
+.markdown-section pre .token.keyword { font-weight: 600; }
+.markdown-section pre .token.comment { font-style: italic; }
+.markdown-section pre[data-lang]::after {
+  color: var(--codeblock-comment);
+  opacity: 1;
+}
+
+/* Author–year citations stay quiet in prose. Highlight the destination on arrival. */
+.markdown-section a[href*="?id=ref-"] {
+  color: #22594f;
+  text-decoration: none;
+}
+.markdown-section a[href*="?id=ref-"]:is(:hover, :focus-visible) { text-decoration: underline; }
+.markdown-section #references ~ p {
+  font-size: 1rem;
+  line-height: 1.55;
+  padding-left: 1.4rem;
+  text-indent: -1.4rem;
+}
+.markdown-section #references ~ p.cited {
+  background: #e1efe4;
+  box-shadow: 0 0 0 .35rem #e1efe4;
+}

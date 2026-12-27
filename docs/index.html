@@ -25,7 +25,7 @@
       collapseSidebarGroups: true,
       plugins: [bookNavigation],
       search: {
-        namespace: 'microbial-gene-catalogues-v14',
+        namespace: 'microbial-gene-catalogues-v15',
         paths: 'auto',
         insertAfter: '.app-name',
         depth: 4,
@@ -35,6 +35,12 @@
     };
   </script>
   <script src="vendor/docsify-5.1.0/docsify.min.js"></script>
+  <!-- Docsify bundles Prism core. Load the handbook grammars locally before rendering. -->
+  <script src="vendor/prismjs-1.30.0/prism-bash.min.js"></script>
+  <script src="vendor/prismjs-1.30.0/prism-python.min.js"></script>
+  <script src="vendor/prismjs-1.30.0/prism-toml.min.js"></script>
+  <script src="vendor/prismjs-1.30.0/prism-sql.min.js"></script>
+  <script src="vendor/prismjs-1.30.0/prism-json.min.js"></script>
   <script src="vendor/docsify-5.1.0/search.min.js"></script>
 </body>
 </html>

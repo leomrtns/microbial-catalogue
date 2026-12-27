@@ -1,7 +1,7 @@
 # Run the pilot
-We are developing a local catalogue for healthcare studies. The expanded pilot stores AllTheBacteria (ATB) metadata, Genome Taxonomy Database (GTDB) classifications and published links between MITE enzyme entries and MIBiG clusters in separate Parquet tables. It reuses completed partitions and records the provenance of existing PanMAN archives.
+A study may need just one column from a table that took hours to obtain. A checked local copy makes it possible to revisit that choice while retaining the evidence for the original selection. The metadata pilot for healthcare studies stores AllTheBacteria (ATB) metadata, Genome Taxonomy Database (GTDB) classifications and published links between MITE enzyme entries and MIBiG clusters in separate Parquet tables. It reuses completed partitions and records the provenance of existing PanMAN archives.
 ## Metadata pilot
-Use a small set of actual metadata records to check that an import preserves the original values, missing fields and provenance. Keep each version as a separate Parquet snapshot.
+The pilot uses DuckDB, an embedded analytical database described by [Raasveldt and Mühleisen (2019)](#ref-raasveldt-2019). Use a small set of actual metadata records to check that an import preserves the original values, missing fields and provenance. Keep each version as a separate Parquet snapshot.
 
 To repeat the published study, [build the linked tables](catalogue.md#reproduce-the-linked-tables) after installing DuckDB. For a smaller pilot, start with a few rows from an actual metadata export. The pilot can run offline once the source files are available.
 ## Install
@@ -27,7 +27,7 @@ python -m pilot snapshot tests/data/dated_records.csv "$checkdir/v1"
 python -m pilot compare "$checkdir/v1" "$checkdir/v1"
 ```
 
-The tests should finish with `OK`. The snapshot contains 2,004 rows. Comparing it with itself checks that the saved table can be read and its checksum verified. Expect 2,004 shared identifiers and no differences. These identifiers give row positions within the published extract. Use stable identifiers for comparisons between independent exports.
+The tests should finish with `OK`. Comparing the snapshot with itself checks that the saved table can be read and its checksum verified. Expect as many shared identifiers as there are data rows in `dated_records.csv` and no differences. These identifiers give row positions within the published extract. Use stable identifiers for comparisons between independent exports.
 ## Choose a small input
 A preview of a European Nucleotide Archive (ENA) table is useful for inspecting its format before a larger import.
 
@@ -54,7 +54,7 @@ The command prints the manifest. Check the source filename, SHA-256 digest, row 
 ### Trace a result
 Each [snapshot](snapshots.md) includes a JSON manifest with the source filename, import time, checksums and counts. Keep the source details with the snapshot. The source guide explains the difference between release dates and metadata retrieval dates.
 ### Current scope
-The [results](results.md#linked-metadata) cover public metadata and cross-references. The pilot can validate tables of occurrence and region identifiers supplied separately. Reading Bakta annotations and establishing identity across the chosen gene families remain future work.
+The [empirical studies](results.md) include a reproducibility section for each report. The [study directory](https://github.com/leomrtns/microbial-catalogue/tree/main/studies) identifies the data files, queries and offline checks. The pilot can validate tables of occurrence and region identifiers supplied separately. Reading Bakta annotations and establishing identity across the chosen gene families remain future work.
 ## Use an external hard drive
 If the source or output lives on a USB drive, choose an existing directory on the laptop's internal disk for temporary files. The example below assumes your home directory is on the internal disk.
 
@@ -66,3 +66,5 @@ python -m pilot --scratch "$HOME/.cache/catalogue-pilot" snapshot ../atb-metadat
 ```
 
 The scratch directory and output destination are independent. For each import, allow local room for the source CSV, compressed output and any temporary DuckDB files. Comparison stages both compressed versions. The default scratch location follows Python's temporary directory settings. On some Linux installations this can be a RAM filesystem.
+## References
+<a id="ref-raasveldt-2019"></a>Raasveldt and Mühleisen (2019). DuckDB: an embeddable analytical database. *Proceedings of SIGMOD, 1981–1984*. [doi:10.1145/3299869.3320212](https://doi.org/10.1145/3299869.3320212)

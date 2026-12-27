@@ -12,28 +12,43 @@ function resolveBookmark() {
     },
     '#/databases': {
       databases: ['microbial-databases'],
-      sampling: ['country-and-collection-year-in-atb', 'reproducing-the-counts']
+      results: ['country-and-collection-year-in-atb', 'reproducing-the-counts']
     },
-    '#/genomes': { clusters: ['gecco-predictions'] },
+    '#/genomes': {
+      clusters: ['gecco-predictions'],
+      inventories: ['estimating-archive-size'],
+      results: ['representation-of-surveillance-studies']
+    },
+    '#/logan': { inventories: ['counting-the-cost-of-membership'] },
+    '#/metagenomes': { inventories: ['reading-an-environmental-catalogue'] },
+    '#/pangenomes': { inventories: ['what-pangbank-counts'] },
+    '#/sampling': {
+      results: ['country-and-collection-year-in-atb', 'reproducing-the-counts',
+        'country-coverage-by-collection-year', 'check-the-comparison-offline']
+    },
+    '#/results': { results: ['validation-status'] },
     '#/families': {
       families: ['pangenomes-protein-families-and-orthology'],
-      pangenomes: ['pangenomes-and-gene-families', 'pangbank-and-ppanggolin', 'what-pangbank-counts',
+      pangenomes: ['pangenomes-and-gene-families', 'pangbank-and-ppanggolin',
         'other-representations', 'panman-and-panmap', 'alignment-and-homology'],
+      inventories: ['what-pangbank-counts'],
       clusters: ['biosynthetic-gene-clusters', 'predicted-regions-and-curated-clusters', 'gene-cluster-families'],
       inference: ['applications-to-the-catalogue-and-phylogenomics', 'identity-across-the-chosen-families',
         'linked-gene-histories', 'estimating-species-relationships', 'comparing-the-signal-of-individual-families']
     },
     '#/specialist': {
+      inventories: ['country-and-year-in-the-documentation'],
       specialist: ['clinical-and-specialist-resources'],
       clusters: ['mibig-and-compound-activity', 'mite-cross-references']
     },
-    '#/design': { storage: ['storage-and-access'], inference: ['from-loci-to-trees'] },
+    '#/design': { results: ['what-a-link-counts'], storage: ['storage-and-access'], inference: ['from-loci-to-trees'] },
     '#/catalogue': {
       design: ['what-belongs-in-the-catalogue'],
       storage: ['where-panman-fits', 'copies-paralogues-and-identity', 'what-would-justify-another-copy-on-disk']
     }
   };
   const renamed = {
+    'validation-status': 'empirical-studies',
     'the-database-review': 'microbial-genomics',
     'microbial-catalogue': 'run-the-pilot',
     'choose-the-input': 'choose-a-small-input',
@@ -51,9 +66,18 @@ function resolveBookmark() {
 resolveBookmark();
 window.addEventListener('hashchange', resolveBookmark);
 
+// Docsify uses a query in the hash, so CSS :target cannot identify the cited work.
+function markReference() {
+  document.querySelector('#references ~ p.cited')?.classList.remove('cited');
+  const id = new URLSearchParams(location.hash.split('?')[1]).get('id');
+  if (id?.startsWith('ref-')) document.getElementById(id)?.closest('p')?.classList.add('cited');
+}
+window.addEventListener('hashchange', markReference);
+
 // The sidebar is the single source of chapter titles and reading order.
 function bookNavigation(hook) {
   hook.doneEach(function () {
+    markReference();
     const sidebar = document.querySelector('.sidebar-nav');
     const chapters = [...sidebar.querySelectorAll('a.page-link[href^="#/"]')];
     const current = chapters.findIndex(a => a.parentElement.getAttribute('aria-current') === 'page');
@@ -72,7 +96,8 @@ function bookNavigation(hook) {
     if (article.querySelector('.reading-order')) return;
     const label = document.createElement('p');
     label.className = 'chapter-label';
-    label.textContent = toggle.textContent + '  /  Chapter ' + current;
+    const number = chapters[current].textContent.split('.')[0];
+    label.textContent = /^[A-Z]$/.test(number) ? 'Appendix ' + number : toggle.textContent + '  /  Chapter ' + number;
     article.prepend(label);
 
     const nav = document.createElement('nav');

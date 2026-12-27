@@ -1,5 +1,5 @@
 # Work with snapshots
-A snapshot is the complete state of one metadata table at a particular time. Save each version in a new directory. For the ATB base and its additive releases use the cumulative workflow described in the next chapter. Use a consistent record ID across versions of the same table.
+If a location first appears in a later export, was a new sample added or was an existing sample described more fully? To tell the difference we need a consistent record identifier across exports. A snapshot preserves the complete state of one table at a particular time. Save each version in a new directory. For the AllTheBacteria base and its additive releases use the cumulative workflow described in the next chapter.
 ## Input format
 Use a UTF-8 CSV with a header. Start with `record_id`, followed by at least one metadata column. Column names start with a lowercase letter and contain only lowercase letters, digits and underscores.
 
@@ -13,7 +13,7 @@ Use a UTF-8 CSV with a header. Start with `record_id`, followed by at least one 
 python -m pilot snapshot ../atb-metadata/metadata-preview.csv ../preview-v1
 ```
 
-The command copies the input to scratch space in a single pass while computing its SHA-256 digest. DuckDB writes and validates the Parquet table locally. The program then publishes two files together in a new directory.
+The command copies the input to scratch space in a single pass while computing its SHA-256 digest. DuckDB ([Raasveldt and Mühleisen, 2019](#ref-raasveldt-2019)) writes and validates the Parquet table locally. The program then publishes two files together in a new directory.
 
 | File | Contents |
 | --- | --- |
@@ -54,3 +54,5 @@ print(manifest["source_sha256"], manifest["rows"], manifest["missing"])
 ```
 
 If a checksum fails, check the original CSV and the manifest. Preserve the affected version and reimport the original file to a new directory. A checksum detects changes relative to the manifest. It does not authenticate the publisher.
+## References
+<a id="ref-raasveldt-2019"></a>Raasveldt and Mühleisen (2019). DuckDB: an embeddable analytical database. *Proceedings of SIGMOD, 1981–1984*. [doi:10.1145/3299869.3320212](https://doi.org/10.1145/3299869.3320212)

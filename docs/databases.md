@@ -41,6 +41,8 @@ Country was recorded for 1,741,674 assemblies (71.37%) and year for 1,451,978 (5
 </figure>
 
 The denominators are 1,741,674 and 698,703 assemblies respectively. A study that reports neither field for any of its samples could account for many omissions at once. The study accession therefore matters when comparing the geographical coverage of different years.
+
+The [comparison by collection year](sampling.md) shows how a requirement for both fields changes the composition of a study.
 ### Reproducing the counts
 The Python example reads the Forde group’s 12.1 MB table. The address consists of the public GitHub repository, the revision used for the table above and the path to the complete file. The SHA-256 digest identifies that copy.
 

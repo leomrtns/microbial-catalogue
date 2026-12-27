@@ -1,5 +1,5 @@
 # Download public metadata
-For country and year alone, the [Forde group’s curated table](databases.md) covers the ATB releases of interest in a compressed file of about 12 MB. It omits the original date and location strings. The pilot expects a CSV with a `record_id` column, so it cannot import this compressed tab-separated table directly.
+For country and year alone, the [Forde group’s curated table](databases.md) covers the ATB releases of interest in a compressed file of about 12 MB. It omits the original date and location strings. The [snapshot command](snapshots.md#input-format) expects a CSV with a `record_id` column, so it cannot import this compressed tab-separated table directly. The [collection command](catalogue.md#run-with-the-published-metadata) can read it using the supplied ATB plan.
 
 Use the [Python downloader](https://github.com/leomrtns/microbial-catalogue/blob/main/pilot/download_metadata.py) on a computer with access to OSF. It fetches historical European Nucleotide Archive (ENA) metadata published by AllTheBacteria (ATB). You can check geography and collection dates without your Bakta or FASTA archives.
 ## Run on Linux

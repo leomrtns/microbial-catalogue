@@ -10,6 +10,20 @@ python3 -m venv .venv
 # Install the packages required by the pilot in that environment.
 python -m pip install -r pilot/requirements.txt
 ```
+## Check the installation offline
+The repository includes [published test data](sources.md#test-data-provenance) and [open tables](results.md#linked-metadata). With the virtual environment active, run these checks from the repository root. The commands use local files only.
+
+```sh
+# Exercise the snapshot, collection, download and reporting code.
+python -m unittest discover -s tests -v
+
+# Preserve the source and write the snapshot to a fresh directory.
+checkdir="$(mktemp -d)"
+python -m pilot snapshot tests/data/dated_records.csv "$checkdir/v1"
+python -m pilot compare "$checkdir/v1" "$checkdir/v1"
+```
+
+The tests should finish with `OK`. The snapshot contains 2,004 rows. Comparing it with itself checks that the saved table can be read and its checksum verified. Expect 2,004 shared identifiers and no differences. These identifiers give row positions within the [published extract](sources.md#date-and-quality-fields). Use stable identifiers for comparisons between independent exports.
 ## Choose a small input
 Use your own [CSV with a record_id column](snapshots.md) or a reviewed `metadata-preview.csv` from the [public metadata guide](download.md). If someone has already shared a preview with you, you only need that CSV for this check.
 

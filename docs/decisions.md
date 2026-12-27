@@ -1,0 +1,37 @@
+# Research decisions
+The first practical choice was how much of a collection to retain before the questions for individual studies were known. A catalogue reduced to one representative per species would be small enough for many comparisons. It would also make it impossible to recover the distribution of a gene among isolates of the same species from that catalogue alone.
+## Sampling and exact identity
+We favour retaining individual observations in the local catalogue wherever reuse terms allow it. For a study of sequence diversity, identical sequences can share a stored representation. Selecting among similar genomes requires a judgement about the variation relevant to the study. We would record that judgement with the selection, including the membership of each group and the reason for choosing its representative.
+
+The isolate with the most complete metadata is an attractive representative for a profile. This choice can favour particular surveillance programmes. The [change in country coverage between collection years](sampling.md) illustrates how strongly the eligible collection can depend on a single field. A study of sampling would need the other isolates even if their sequences contributed no further variation.
+
+For a very large phylogeny, the difficulty of interpreting the resulting tree may justify a smaller selection even when estimation is feasible. An informative comparison would report how far that selection changes the representation of uncommon lineages and the distribution of metadata across studies. The appropriate reduction may differ between a survey of families across genera and a comparison within one species.
+## Classification and copy number
+The [definition of a profile](design.md#identity-depends-on-the-study) preserves repeated copies. We have left the family classification open because similar proteins can have different evolutionary histories. A classification suitable for counting distinct sequences may group together the descendants of a duplication that a study of orthology needs to distinguish.
+
+We would compare alternative assignments on the same annotated loci. A difference that remains after fixing the loci can be attributed more precisely to the classification. Comparisons between independently annotated assemblies also include the effects of different gene boundaries and incomplete annotation. The [review of published comparisons](families.md#published-comparisons) gives examples of how the choice of families affects a phylogenetic interpretation.
+## Sequence storage
+The working collection should occupy at most a few terabytes on a 6 TB external USB drive. Original downloads and temporary files also need space during conversion. The [published inventory](databases.md#storage-on-a-laptop) puts the compressed Bakta annotations for the first two AllTheBacteria (ATB) batches at about 1.6 TB. For the first batch alone, grouping similar assemblies reduces the reported size from about 3.1 TB to 89 GB. The saving concerns the assemblies. It leaves the cost of retaining the annotations largely unchanged.
+
+| Alternative | Reason to consider it | Evidence needed before adopting it |
+| --- | --- | --- |
+| Original assemblies and locus coordinates | Avoid storing another collection of sequences | Reliable recovery of each annotated sequence, including its orientation, and the cost of opening many archives |
+| Indexed files of distinct sequences | Read frequently requested families without revisiting whole assemblies | Additional bytes for the index and identifiers, retrieval time and the frequency with which a sequence is reused |
+| PanMAN archives for selected groups | Represent shared sequence and variation relative to inferred ancestors | Correspondence to the sampled assemblies, preservation of copies and original coordinates, and performance across fragmented assemblies |
+| Compression within individual families | Exploit the similarity of long sequences with many homologues | Savings after allowing for tree structure, labels and indexes, compared with compressing the distinct sequences directly |
+
+One practical choice for a separate sequence collection is between indexed files containing many FASTA records and smaller files grouped by successive characters of an identifier. A directory hierarchy limits the number of entries per directory. It does little to reduce the number of independent reads if the members of one family are scattered throughout the drive.
+
+We would compare the same requests on the laptop with the disk attached, recording the first read separately from subsequent reads. A useful comparison includes a whole assembly, a family concentrated in a few archives and a similar volume of sequence spread over many files. Construction time, peak memory and temporary space matter because a collection that fits on disk after conversion may still exceed the available space while it is being built. These measurements remain outstanding.
+## Evolutionary interpretation
+The [MiniPhy and PanMAN comparison](genomes.md#comparing-miniphy-and-panman) concerns two uses of similarity. Grouping similar assemblies saves space. Interpreting a particular order as evidence of descent requires an evolutionary argument. Likewise, the performance of [Panmap](families.md#panman-and-panmap) in placing sequencing reads does not establish how rapidly we could retrieve loci by identifier.
+
+An alignment extracted from a graph expresses a hypothesis about positional homology. Where repeated blocks permit alternative alignments, we would ask whether the same copies favour different species relationships under those alternatives. A topology used to encode many blocks supplies only one estimate of their history. Counting that topology repeatedly would exaggerate the independent support for a relationship. The [gene tree comparisons](families.md#comparing-the-signal-of-individual-families) describe how to examine this sensitivity.
+## Updating the collection
+For the metadata pilot we chose checked partitions and a manifest over a separate workflow engine. A completed partition can be reused after interruption because its identity and the evidence for its integrity are stored with the output. The [restart results](results.md#linked-metadata) document this behaviour for one metadata partition and five supplementary tables.
+
+A more elaborate dependency graph may become worthwhile if a change to one annotation release affects many derived products. The criterion would be whether we can still determine which outputs need replacing and reproduce an earlier study from its recorded inputs. Continuous synchronisation with every upstream release has lower priority than keeping a usable local collection with identifiable sources.
+## Limits of the present evidence
+The [published results](results.md) cover metadata, classifications and cross-references. Before interpreting a family count, we need to establish which assemblies have usable annotations and which loci can be traced to those assemblies. Before combining collections, we need an explicit correspondence between their identifiers. In particular, the shortened GTDB accessions in the MultiTax projection do not establish a match to an ATB sample.
+
+The [source notes](sources.md) record which observations can be checked using the shared files alone. The original Bakta and GECCO archives, the May 2025 increment and sequence retrieval on the external disk remain outside the scope of those checks.

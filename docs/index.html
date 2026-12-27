@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a class="mobile-title" href="#/">Microbial Catalogue</a>
   <div id="app">
     <p>Opening the documentation… <a href="README.md">Read the Markdown directly</a></p>
   </div>
@@ -19,11 +20,20 @@
       loadSidebar: true,
       auto2top: true,
       subMaxLevel: 2,
+      plugins: [function (hook) {
+        hook.doneEach(function () {
+          // Docsify keeps the menu open for chapters with subsections, obscuring the text on phones.
+          if (Docsify.util.isMobile() && document.querySelector('.sidebar.show')) {
+            document.querySelector('.sidebar-toggle').click();
+          }
+        });
+      }],
       search: {
-        namespace: 'microbial-catalogue-databases-v12',
+        namespace: 'microbial-gene-catalogues-v13',
         paths: 'auto',
+        insertAfter: '.app-name',
         depth: 3,
-        placeholder: 'Search the guide',
+        placeholder: 'Search the handbook',
         noData: 'No matching pages'
       }
     };

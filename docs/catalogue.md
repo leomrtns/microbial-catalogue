@@ -1,5 +1,7 @@
 # One local catalogue for healthcare studies
 Keep a single local catalogue of the public records we can reuse. A study can select a smaller set of records without having to revisit the source databases. An assembly belongs in the catalogue even if it is the only representative of its lineage and has no counterpart in a pangenome.
+
+The [catalogue design](design.md) describes the proposed relationships between samples, loci and families. The [local workflow](catalogue.md#local-workflow) below covers the parts available in the pilot.
 ## What belongs in the catalogue
 Suppose two hospitals report isolates that agree across all the families of interest. A study of sequence diversity might count one profile. A study of geographical distribution needs both observations. If one source gives only a country and another also reports a collection date, choosing the better documented isolate as the sole representative would lose an observation and could bias estimates of coverage.
 
@@ -153,7 +155,7 @@ releases = ["r0.2", "2024-08"]
 
 Either type of entry can include `sha256` when a trusted digest is available. The program records an observed digest in all cases. Registering a file does not establish its licence or validate its internal format.
 ### Make a small study view
-The [Python interface](https://github.com/leomrtns/microbial-catalogue/blob/main/pilot/collection.py) opens two DuckDB relations. In `records`, columns absent from a partition appear as null. The `panman` relation contains one row per registered archive. Joining these tables by release alone would wrongly associate every record with every archive from that release.
+For the supplied ATB plan, the [Python interface](https://github.com/leomrtns/microbial-catalogue/blob/main/pilot/collection.py) opens two public DuckDB relations. Plans with supplementary tables also expose a view for each table. In `records`, columns absent from a partition appear as null. The `panman` relation contains one row per registered archive. Joining these tables by release alone would wrongly associate every record with every archive from that release.
 
 The following example measures the completeness of country and year in the Forde export. It creates a temporary view for one question and leaves the published records intact. The literal `NA` means missing in this specific source. The importer preserves it because other sources may use different conventions.
 

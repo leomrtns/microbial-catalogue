@@ -1,9 +1,11 @@
 # Microbial Catalogue
+[Microbial Gene Catalogues](https://leomrtns.github.io/microbial-catalogue/) brings together the [review of microbial databases](docs/databases.md), the [catalogue design](docs/design.md) and the [research decisions](docs/decisions.md). The [comparison of country coverage by year](docs/sampling.md) illustrates how a study’s selection criteria can change the interpretation of the same public records.
+
 The [catalogue handover and workflow](docs/catalogue.md) describes one local collection for healthcare studies. The [expanded pilot](docs/catalogue.md#reproduce-the-linked-tables) stores ATB metadata, GTDB classifications and published MITE links to MIBiG in separate Parquet tables. It reuses completed partitions and records the provenance of existing PanMAN archives.
 
 The [review of microbial databases](docs/databases.md) compares sources for a gene catalogue that preserves variation among bacterial isolates. It includes [country and year coverage in AllTheBacteria](docs/databases.md#country-and-collection-year-in-atb), the [storage requirements of Logan50](docs/logan.md) and a comparison of [pangenomes and gene families](docs/families.md).
 
-Each chapter includes a commented example and proposes analyses with guenomu, genefam-dist and other phylogenetic methods. The figures are included in the repository for offline reading.
+Each database chapter includes a commented example and proposes analyses with guenomu, genefam-dist and other phylogenetic methods. The figures are included in the repository for offline reading.
 
 The [linked metadata results](results/linked-metadata/) include 901,341 GTDB classifications and 357 published links between MITE and MIBiG. The [audit](docs/results.md#linked-metadata) compared 5,689,246 rows with their sources across six tables. The ATB catalogue still contains 2,440,377 assemblies. The quality subset, reference collection and citations overlap or count different things.
 

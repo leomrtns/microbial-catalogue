@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from pilot.collection import collect, open_collection
+from experiments.metadata_pilot.collection import collect, open_collection
 
 
 class CollectionTests(unittest.TestCase):
@@ -21,7 +21,7 @@ class CollectionTests(unittest.TestCase):
         self.plan = self.root / "plan.toml"
         # These partitions exercise release bookkeeping only. The inventory
         # rows describe real archive files, not samples from these releases.
-        self.inventory = Path(__file__).with_name("data") / "inventory.csv"
+        self.inventory = Path(__file__).resolve().parents[2] / "example-data" / "inventory.csv"
         header, *rows = self.inventory.read_text().splitlines()
         for name, subset in (("a", rows[:2]), ("b", rows[2:4]), ("c", rows[4:5])):
             (self.root / f"{name}.csv").write_text("\n".join([header, *subset]) + "\n")
@@ -34,7 +34,7 @@ class CollectionTests(unittest.TestCase):
         return f'''
 [[metadata]]
 file = "{file}"
-source = "tests/data/inventory.csv"
+source = "experiments/example-data/inventory.csv"
 releases = {json.dumps(releases)}
 '''
 
@@ -45,7 +45,7 @@ releases = {json.dumps(releases)}
         first = self.run_plan()
         self.assertEqual(first["parts_built"], 2)
         before = self.current.stat().st_mtime_ns
-        with patch("pilot.collection.snapshot", side_effect=AssertionError("rebuilt a partition")):
+        with patch("experiments.metadata_pilot.collection.snapshot", side_effect=AssertionError("rebuilt a partition")):
             self.assertFalse(self.run_plan()["published"])
         self.assertEqual(before, self.current.stat().st_mtime_ns)
         self.plan.write_text(self.base + self.later)
@@ -124,7 +124,7 @@ releases = {json.dumps(releases)}
         self.plan.write_text(self.base + """
 [[panman]]
 label = "file-interface-test"
-source = "tests/data/inventory.csv"
+source = "experiments/example-data/inventory.csv"
 file = "inventory.csv"
 releases = ["r0.2"]
 """)

@@ -1,5 +1,9 @@
 # Sampling and metadata
 On a map of the sampling sites for a species, how should we interpret a blank area? The species may be absent. It is also possible that hardly anyone sampled the area or that the researchers omitted the location from the records they submitted. Even if we examined every publicly available genome of the species, we could not distinguish these explanations from the map alone.
+
+The descriptions that accompany a genome, its *metadata*, may give the date and location of sampling. They may also tell us why investigators chose that specimen. Those details matter even in a comparison of gene histories. If a study requires a known sampling location, whole lineages could be lost from the comparison because their representatives lack that information.
+
+To interpret the map we have to distinguish two decisions. Which specimens did the investigators collect, and which of their records did we accept for the map?
 ## What entered the collection?
 Consider a surveillance programme in which researchers sequence several isolates from each patient. In an environmental survey they might sequence just one sample per site. If we pool the genome assemblies from both studies, we may count the same patient many times. If we count patients in one study and sites in the other, we give each patient or site equal weight within that study. In neither case can we infer how common the organism is in the wider population.
 
@@ -13,9 +17,9 @@ What proportion of assemblies have a recorded country of collection? For a parti
 
 Suppose the investigators in a study supplied no specimen descriptions. We might lack both a date and a country for every specimen in that study. Could we estimate the proportion of assemblies with both fields by multiplying the proportion with a date by the proportion with a country? We would be assuming that the two omissions were independent. We can examine that assumption by counting the assemblies with both fields, only a date, only a country or neither field.
 
-In our [study of ATB metadata](results.md#country-coverage-by-collection-year), we counted more assemblies from specimens collected in 2021 than in 2020. When we counted only the assemblies with a recorded country, the order reversed. We report both sets of counts and account separately for undated specimens so that readers can see the effect of requiring a country.
+Consider two years in which investigators collected different numbers of specimens. Even if more assemblies came from the second year, fewer might qualify for a map if a large proportion lacked a country of collection. We can see whether the order changes by comparing the counts for each year before and after requiring a country. We would report undated specimens separately.
 ## Precision and provenance
-When a researcher describes the habitat of a microorganism, the description may refer to the material sampled, its host or the surrounding environment. For example, a researcher might describe both river sediment and water from the same river as *freshwater*. To compare sediment with the water column we need to know which material was sampled. Similarly, if a researcher recorded only *gut*, we cannot identify the part of the digestive tract sampled. When comparing studies we would keep the original description alongside the term we used to group the samples.
+When a researcher describes the habitat of a microorganism, the description may refer to the material sampled, its host or the surrounding environment. For example, a researcher might describe both river sediment and water from the same river as *freshwater*. To compare sediment with the water column we need to know which material was sampled. Similarly, if a researcher recorded only *gut*, we cannot identify the part of the digestive tract sampled. To recover these distinctions when comparing studies, we need the original description alongside the term used to group the samples.
 
 A date in a public record might refer to the collection of the specimen, to sequencing or to the submission of the sequence. It might even be the date on which someone retrieved the metadata. For a comparison of when the organisms were sampled, we need the collection date.
 

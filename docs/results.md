@@ -1,15 +1,17 @@
 # Empirical studies
+In this chapter we report three studies of how researchers’ choices affect counts of microbial records. You can compare the results below with the archived tables. To repeat a study from the original records, follow the instructions in its reproducibility section.
+
 In AllTheBacteria (ATB), are there more assemblies from samples collected in 2020 or from samples collected in 2021? We counted assemblies by year of collection twice. First we included every assembly for which the year was known. Then we repeated the count for those for which we also knew the country of collection. The answer depended on which records we included.
 
 In a second study we examined how records in different tables relate to one another. Some assemblies appear in two files because the authors published a separate list of those that passed a quality check. We also found cases where a single pair of database entries occurs on several rows because the curators cited several papers for the same association.
 
 Finally, we used published counts of isolates from surveillance studies to ask how much a single species could influence an estimate of gene frequency across species.
 
-You can find the input specifications, queries and archived results for each example in the [study directory](https://github.com/leomrtns/microbial-catalogue/tree/main/studies). We explain below how to repeat each calculation. To check the files in the repository offline, activate the Python environment for the metadata pilot and run this command from the repository root.
+You can find the input specifications, queries and archived results for each example in the [study directory](https://github.com/leomrtns/microbial-catalogue/tree/main/experiments). We explain below how to repeat each calculation. To check the files in the repository offline, activate the [Python environment for the metadata pilot](quickstart.md#install) and run this command from the repository root.
 
 ```sh
 # Reconcile the published counts and rerun the queries for the open tables.
-python studies/check.py
+python experiments/check.py
 ```
 
 For the ATB comparison and the study of linked metadata we used Python 3.12.14 and DuckDB 1.5.6. With the files in the repository you can check whether the published totals agree with one another. Where we also supply the individual records, you can repeat the calculations. To check every imported value against the original, you will need the source files.
@@ -56,7 +58,7 @@ For the first percentage we divided by the 1,741,674 assemblies with a recorded 
 
 Why might the two omissions occur together? If the investigators in one large study reported neither field for any sample, many records would lack both for the same reason. When comparing geographical coverage between years, we would therefore want to know which records came from the same study. Where available, we can use the study accession to identify those records.
 ### Country coverage by collection year
-For the [annual counts](https://github.com/leomrtns/microbial-catalogue/blob/main/results/atb-202408/coverage_by_year.csv), we grouped the assemblies by the year in which the sample was collected. Within each year we calculated the percentage with a recorded country. We chose 2020 for the study extract and included the adjacent years here to see whether the proportion varied.
+For the [annual counts](https://github.com/leomrtns/microbial-catalogue/blob/main/experiments/atb-202408/coverage_by_year.csv), we grouped the assemblies by the year in which the sample was collected. Within each year we calculated the percentage with a recorded country. We chose 2020 for the study extract and included the adjacent years here to see whether the proportion varied.
 
 | Collection year | Assemblies | Country recorded | Country missing | Percentage with country |
 | --- | ---: | ---: | ---: | ---: |
@@ -75,7 +77,7 @@ We counted 2,124 more assemblies from samples collected in 2021 than in 2020. In
 
 These percentages describe how often the country was recorded for deposited assemblies. From these counts alone we cannot tell how many independent samples the researchers collected. For example, in a clinical study they may have collected several isolates from one person. A surveillance programme may also account for many assemblies for which staff followed the same reporting conventions. Even with a country and year for every assembly, we would still need to consider which studies contributed the samples.
 ### Reproducibility of the ATB study
-We published the counts and queries in the [ATB report](https://github.com/leomrtns/microbial-catalogue/tree/main/results/atb-202408). We could find no explicit licence for redistributing the Forde group’s export at the revision we used. We therefore omitted the complete table and the individual records for the 2020 selection from the repository.
+We published the counts and queries in the [ATB report](https://github.com/leomrtns/microbial-catalogue/tree/main/experiments/atb-202408). We could find no explicit licence for redistributing the Forde group’s export at the revision we used. We therefore omitted the complete table and the individual records for the 2020 selection from the repository.
 
 | File | What can be checked |
 | --- | --- |
@@ -85,18 +87,18 @@ We published the counts and queries in the [ATB report](https://github.com/leomr
 | `initial.json` and `restart.json` | On the first run we imported both releases together into one file (a partition). On the second we reused it without changing the list of imported files (the manifest). |
 | `outputs.json` | Versions of the source data and software, SHA-256 checksums, file sizes and counts of distinct identifiers |
 
-To rebuild the tables on your computer, use the [ATB plan](https://github.com/leomrtns/microbial-catalogue/blob/main/pilot/atb.toml) and follow the [instructions for importing the published metadata](https://github.com/leomrtns/microbial-catalogue/blob/main/docs/catalogue.md#run-with-the-published-metadata) and saving a study view in Part III. Run the saved SQL queries on the `records` table.
+To rebuild the tables on your computer, use the [ATB plan](https://github.com/leomrtns/microbial-catalogue/blob/main/experiments/atb-202408.toml) and follow the [instructions for importing the published metadata](https://github.com/leomrtns/microbial-catalogue/blob/main/docs/catalogue.md#run-with-the-published-metadata) and saving a study view in Part III. Run the saved SQL queries on the `records` table.
 
 For the original report we used [pilot revision 6c33c9f](https://github.com/leomrtns/microbial-catalogue/tree/6c33c9fb7bbeaf20f86fe8df9dfe3827ac3e9054). All six fields of every imported row matched the corresponding values in the compressed, tab-separated source file (TSV). We compared the saved 2020 extract with the rows returned by `selection.sql`. Every row occurred the same number of times in both. When we repeated the import from scratch, the complete Parquet file was identical byte for byte to the first one.
 #### Check the comparison offline
-In the [summary query](https://github.com/leomrtns/microbial-catalogue/blob/main/results/atb-202408/coverage_by_year.sql) we counted both nulls and the text `NA` as missing countries. We grouped all assemblies without a collection year in a separate row. You can check the resulting totals using just the published table of annual counts. Run the following Python example from the repository root.
+In the [summary query](https://github.com/leomrtns/microbial-catalogue/blob/main/experiments/atb-202408/coverage_by_year.sql) we counted both nulls and the text `NA` as missing countries. We grouped all assemblies without a collection year in a separate row. You can check the resulting totals using just the published table of annual counts. Run the following Python example from the repository root.
 
 ```python
 import csv
 from pathlib import Path
 
 # Keep the undated group for the total across the two releases.
-path = Path("results/atb-202408/coverage_by_year.csv")
+path = Path("experiments/atb-202408/coverage_by_year.csv")
 with path.open(encoding="utf-8", newline="") as stream:
     counts = {}
     for row in csv.DictReader(stream):
@@ -183,7 +185,7 @@ import csv
 from pathlib import Path
 
 # Keep both identifiers so that each citation resolves to one association.
-folder = Path("results/linked-metadata")
+folder = Path("experiments/linked-metadata")
 
 def pairs(filename):
     with (folder / filename).open(encoding="utf-8", newline="") as stream:
@@ -203,33 +205,25 @@ Every recorded pair had at least one citation in this edition. The 357 pairs inv
 
 Among 529 citation rows we counted 314 distinct publication identifiers as written by the curators. After we removed whitespace at each end, 313 remained. When we also ignored differences between upper and lower case, we counted 308. These are counts of distinct strings. To count publications we would also need to check which identifiers referred to the same work. We retained the original text of each citation.
 ### Reproducibility of the linked study
-In the [report on linked metadata](https://github.com/leomrtns/microbial-catalogue/tree/main/results/linked-metadata) we include the GTDB table in Parquet format, the three tables we extracted from MITE and the aggregate results. See the [licence inventory](sources.md#linked-tables) for the terms of redistribution and the [SQL queries](https://github.com/leomrtns/microbial-catalogue/tree/main/pilot/sql) for the definitions of each group and the denominators we used. You can recalculate the GTDB and MITE summaries from the files in the repository. You need both Forde exports to check which ATB assemblies were in the high-quality subset.
+In the [report on linked metadata](https://github.com/leomrtns/microbial-catalogue/tree/main/experiments/linked-metadata) we include the GTDB table in Parquet format, the three tables we extracted from MITE and the aggregate results. See the [licence inventory](sources.md#linked-tables) for the terms of redistribution and the [SQL queries](https://github.com/leomrtns/microbial-catalogue/tree/main/experiments/linked-metadata/queries) for the definitions of each group and the denominators we used. You can recalculate the GTDB and MITE summaries from the files in the repository. You need both Forde exports to check which ATB assemblies were in the high-quality subset.
 
-To repeat the full comparison, use the [command in the report](https://github.com/leomrtns/microbial-catalogue/tree/main/results/linked-metadata#reproduction). It downloads any missing inputs and writes the results to a separate directory. We used [pilot revision 0510cf0](https://github.com/leomrtns/microbial-catalogue/tree/0510cf0a4dabf3091c2d1af55b8f198f2cac7149) and the input checksums in `pilot/expanded.toml`.
+To repeat the full comparison, use the [command in the report](https://github.com/leomrtns/microbial-catalogue/tree/main/experiments/linked-metadata#reproduction). It downloads any missing inputs and writes the results to a separate directory. We used [pilot revision 0510cf0](https://github.com/leomrtns/microbial-catalogue/tree/0510cf0a4dabf3091c2d1af55b8f198f2cac7149) and the input checksums in `experiments/linked-metadata.toml`.
 
-In the original [audit](https://github.com/leomrtns/microbial-catalogue/blob/main/results/linked-metadata/audit.json), we compared 5,689,246 rows across the six tables, in the order in which they occurred in each file. Every imported field matched its value in the corresponding text file. For MITE, we compared the imported fields with the three CSV files that we had extracted. We also checked the counts independently against the underlying MITE records.
+In the original [audit](https://github.com/leomrtns/microbial-catalogue/blob/main/experiments/linked-metadata/audit.json), we compared 5,689,246 rows across the six tables, in the order in which they occurred in each file. Every imported field matched its value in the corresponding text file. For MITE, we compared the imported fields with the three CSV files that we had extracted. We also checked the counts independently against the underlying MITE records.
 
 On the first run we saved the six tables in separate Parquet files (partitions). When we restarted the import, the software reused all six files and left the manifest unchanged. We also repeated the import from scratch with DuckDB 1.5.6 and obtained identical report files, byte for byte.
-## What has been checked
-We checked metadata and published cross-references. We have yet to verify the original files in which the ATB authors reported predictions of biosynthetic regions made with GECCO. We did not establish any links between those regions and gene loci in ATB assemblies. The historical downloads from the European Nucleotide Archive (ENA) also remain unverified.
-### Scope of testing
-To test what happens when an import restarts or when two releases overlap, we used rows from the ATB archive inventory as administrative records. In another test we registered the inventory itself as a file in the catalogue and checked its size in bytes and its checksum. We carried out both tests in temporary directories. We have yet to register an actual PanMAN archive of genome sequences, import the May 2025 increment of ATB metadata or run the tests on a USB hard drive.
-
-For two published tables we compared counts before and after converting the data from CSV to Parquet. We used the dates and quality flags published by the ATB authors to test how the software handles downloads and missing values. With the MITE tables we could also check whether citations still referred to the correct pairs of accessions after import. To verify the field names and types in a particular ENA export, we would need that export.
-
-In temporary directories we also tested how the software handles interrupted transfers, missing fields and invalid identifiers. When you import your own data, the pilot does not read any files from the test suite.
-### Representation of surveillance studies
+## Representation of surveillance studies
 In 2026 the ATB authors published [counts by study purpose](https://github.com/AllTheBacteria/atb-paper/tree/98181f8429bddbb1bf98d3a70c1ce8651633f869/figure1) under the [MIT licence](https://github.com/AllTheBacteria/atb-paper/blob/98181f8429bddbb1bf98d3a70c1ce8651633f869/LICENSE). For each of the 20 species in their Figure 1, the authors give separate counts of isolates from surveillance studies and research studies. They also give a count for isolates of unknown study purpose. We added the counts across species for each of these three categories. Of 2,081,918 observations, 974,978 were labelled surveillance, 589,437 research and 517,503 unknown.
 
 Of the observations classified as surveillance, 524,795 (53.83%) were for one species. If we pooled the surveillance isolates of all 20 species, the frequency of a gene in that one species would consequently have a large influence on our estimate. The authors published these counts for groups of isolates. To associate a clinical observation with an individual ATB record, we would need additional information about that isolate, as in the work of the CABBAGE consortium on antimicrobial susceptibility.
-#### Reproducing the study totals
-In the [copy in this repository](https://github.com/leomrtns/microbial-catalogue/blob/main/tests/data/study_counts.csv), we replaced each species name with a group identifier and kept the three counts for each group. You can therefore check what proportion of surveillance observations came from the largest group even without the species names. Run this example from the repository root.
+### Reproducing the study totals
+In the [copy in this repository](https://github.com/leomrtns/microbial-catalogue/blob/main/experiments/example-data/study_counts.csv), we replaced each species name with a group identifier and kept the three counts for each group. You can therefore check what proportion of surveillance observations came from the largest group even without the species names. Run this example from the repository root.
 
 ```python
 import csv
 from pathlib import Path
 
-with Path("tests/data/study_counts.csv").open(encoding="utf-8", newline="") as source:
+with Path("experiments/example-data/study_counts.csv").open(encoding="utf-8", newline="") as source:
     groups = list(csv.DictReader(source))
 
 # The denominator for the largest share is the surveillance column alone.
@@ -239,11 +233,19 @@ totals = [sum(int(row[field]) for row in groups)
 print(len(groups), sum(totals), totals)
 print(max(surveillance), f"{max(surveillance) / sum(surveillance):.2%}")
 ```
+## What has been checked
+We checked metadata and published cross-references. We have yet to verify the original files in which the ATB authors reported predictions of biosynthetic regions made with GECCO. We did not establish any links between those regions and gene loci in ATB assemblies. The historical downloads from the European Nucleotide Archive (ENA) also remain unverified.
+### Scope of testing
+To test what happens when an import restarts or when two releases overlap, we used rows from the ATB archive inventory as administrative records. In another test we registered the inventory itself as a file in the catalogue and checked its size in bytes and its checksum. We carried out both tests in temporary directories. We have yet to register an actual PanMAN archive of genome sequences, import the May 2025 increment of ATB metadata or run the tests on a USB hard drive.
+
+For two published tables we compared counts before and after converting the data from CSV to Parquet. We used the dates and quality flags published by the ATB authors to test how the software handles downloads and missing values. With the MITE tables we could also check whether citations still referred to the correct pairs of accessions after import. To verify the field names and types in a particular ENA export, we would need that export.
+
+In temporary directories we also tested how the software handles interrupted transfers, missing fields and invalid identifiers. When you import your own data, the pilot does not read any files from the test suite.
 ### Computational benchmarks
 We recorded which files the software built on the first run and which it reused on the second. The manifest stayed unchanged. Reusing a table still involves reading files and calculating checksums. We would need to time those operations on the laptop’s external drive to estimate the saving.
 
 To make that comparison we would time the initial import, a restart with unchanged files and the addition of a new release separately. For each run we would record the sizes of the inputs and outputs so that we could compare the times for similar amounts of data. We would also measure peak memory use and the disk space needed for temporary files to see whether we could still save a separate copy of the records selected for a study. We have no such measurements for the external drive.
-## Recognise older outputs
+### Recognise older outputs
 Early versions of the software included a demonstration with sample records and performance reports. If you still have those files, exclude them from your analysis. They are unsuitable for research.
 
 The importer compares the SHA-256 checksum of each input with the checksums of the original demonstration CSVs and rejects a match. If you compare two snapshots, the software checks which inputs you used by reading the manifest in each directory. It rejects a snapshot made from those demonstration files even if you have renamed the directory. We cannot detect arbitrary edits by comparing checksums with those of the original demonstration files. A different checksum is no guarantee that a file is genuine.

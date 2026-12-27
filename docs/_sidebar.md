@@ -1,4 +1,3 @@
-- [Title page](/)
 - I. Microbial genomic resources
   - [1. Microbial genomics](introduction.md)
   - Genomes and environments
@@ -21,14 +20,15 @@
 - III. Building a gene catalogue
   - [15. Designing a microbial gene catalogue](design.md)
   - [16. Storing and retrieving sequences](storage.md)
-  - Metadata pilot
+- IV. The metadata pilot and empirical studies
+  - Using the software
     - [17. Run the pilot](quickstart.md)
     - [18. Download public metadata](download.md)
     - [19. Work with snapshots](snapshots.md)
     - [20. One local catalogue for healthcare studies](catalogue.md)
-- IV. Empirical studies
-  - [21. Reading public inventories](inventories.md)
-  - [22. Empirical studies](results.md)
+  - Worked examples
+    - [21. Reading public inventories](inventories.md)
+    - [22. Empirical studies](results.md)
   - Appendices
     - [A. Data sources](sources.md)
     - [B. Research decisions](decisions.md)

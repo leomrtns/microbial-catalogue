@@ -7,7 +7,7 @@ from pathlib import Path
 
 import duckdb
 
-from pilot.catalogue import compare, snapshot
+from experiments.metadata_pilot.catalogue import compare, snapshot
 
 
 class MetadataPilotTests(unittest.TestCase):
@@ -16,7 +16,7 @@ class MetadataPilotTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         self.source = self.root / "published records.csv"
-        self.dates = Path(__file__).with_name("data") / "dated_records.csv"
+        self.dates = Path(__file__).resolve().parents[2] / "example-data" / "dated_records.csv"
         with self.dates.open(newline="") as stream:
             self.rows = {r["record_id"]: r for r in csv.DictReader(stream)}
 
@@ -34,7 +34,7 @@ class MetadataPilotTests(unittest.TestCase):
                 writer.writerow(row)
 
     def test_published_counts_and_archive_inventory_survive_import(self):
-        data = Path(__file__).with_name("data")
+        data = Path(__file__).resolve().parents[2] / "example-data"
         with duckdb.connect() as db:
             for name in ("study_counts", "inventory"):
                 destination = self.root / name

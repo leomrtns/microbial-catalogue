@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pilot.collection import collect, open_collection
+from experiments.metadata_pilot.collection import collect, open_collection
 
 
 class LinkedTableTests(unittest.TestCase):
@@ -18,16 +18,16 @@ class LinkedTableTests(unittest.TestCase):
         self.plan = root / "plan.toml"
         self.output = root / "catalogue"
         self.current = self.output / "catalogue.json"
-        repo = Path(__file__).resolve().parents[1]
+        experiments = Path(__file__).resolve().parents[2]
         # The archive inventory exercises the existing administrative table.
         # The three independent tables retain their published identifiers.
         self.base = f'''
 [[metadata]]
-file = "{repo / 'tests/data/inventory.csv'}"
-source = "tests/data/inventory.csv"
+file = "{experiments / 'example-data/inventory.csv'}"
+source = "experiments/example-data/inventory.csv"
 releases = ["r0.2", "2024-08"]
 '''
-        data = repo / "results/linked-metadata"
+        data = experiments / "linked-metadata"
         for name in ("mite_entries", "mibig_links", "link_references"):
             shutil.copyfile(data / f"{name}.csv", root / f"{name}.csv")
         self.links = root / "mibig_links.csv"
@@ -43,7 +43,7 @@ releases = ["r0.2", "2024-08"]
 [[table]]
 name = "{name}"
 file = "{path.name}"
-source = "results/linked-metadata/{path.name}"
+source = "experiments/linked-metadata/{path.name}"
 sha256 = "{hashlib.sha256(path.read_bytes()).hexdigest()}"
 key = {json.dumps(key)}
 '''

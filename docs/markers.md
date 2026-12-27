@@ -2,6 +2,8 @@
 Suppose two teams survey the same lakes. One team identifies a group of microorganisms in every lake. The other reports the same group in only half of them. Could both teams have examined the same samples and still reached these conclusions?
 
 The first team might have included all organisms that share a short stretch of a ribosomal RNA gene. The second might have included only close relatives of organisms for which a reference genome was available. Species that are quite distinct when we compare whole genomes can have identical sequences over that short stretch. The two teams would then have used the same name for groups with different members.
+
+The same problem arises when we use a short region of a protein to infer its function. In one case we want to identify an organism, in the other a molecular activity. To judge how far we can take either inference, we need to know which part of the sequence matched, what else shares that sequence and how the curators of the reference collection classified it.
 ## What a marker can resolve
 We call a region of the genome a *marker* when we use its sequence to identify or compare organisms. Consider the gene for the RNA of the small ribosomal subunit. Some parts of this gene have changed so little over the course of evolution that we can align these regions even across distantly related organisms. Elsewhere in the gene, we can often distinguish close relatives by differences at just a few positions. If a survey covers only part of the gene, we may miss those differences.
 
@@ -25,7 +27,7 @@ For many domain families, the curators of [Pfam](https://www.ebi.ac.uk/interpro/
 
 In [InterPro](https://www.ebi.ac.uk/interpro/), curators bring together models and other patterns, collectively called *signatures*, from Pfam and other databases ([Paysan-Lafosse et al., 2023](#ref-paysan-lafosse-2023)). Several signatures can match overlapping parts of a protein because the authors of the different databases have described the same domain.
 
-For each match we would record the protein identifier and the positions where the match starts and ends. We could then compare the order of the domains in two proteins and see whether they have the same arrangement throughout or share just one segment. We would lose that distinction if we kept only a family name for each protein.
+A family name alone gives little indication of how much of a protein is shared. If each match is reported with the protein identifier and the positions at which the match starts and ends, we can compare the order of the domains in two proteins. Do the domains occur in the same arrangement throughout, or do the proteins share just one segment?
 ## From a family to a function
 Consider two proteins with the same domain at one end and unrelated domains at the other. With HMMER we can compare the amino acid sequences with a profile for the shared domain and find a match in both proteins ([Eddy, 2011](#ref-eddy-2011)). If we required similarity over most of the length of the proteins we might nevertheless assign them to different families.
 

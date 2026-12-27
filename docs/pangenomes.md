@@ -1,5 +1,9 @@
 # Pangenomes
-Which genes occur in a species? The answer depends in part on which isolates we have examined. We call the genetic material found across all the genomes in a collection its *pangenome*. By sampling additional isolates we may discover genes we had never seen in the species, even if we leave the original assemblies unchanged. We may also find that a gene family we thought was widespread occurs mainly in the one lineage we had sampled intensively.
+Which genes occur in a species? Even a complete genome from one isolate may lack genes that are common in other members of the species. The *pangenome* of a collection of genomes comprises all the genetic material found in any of them.
+
+By sampling additional isolates we may discover genes we had never seen in the species, even if we leave the original assemblies unchanged. We may also find that a gene family we thought was widespread occurs mainly in the one lineage we had sampled intensively.
+
+Once we have identified the families in a pangenome, we can ask which occur together in the same genomes. To investigate how a particular stretch of DNA evolved we need more detail. For example, two isolates may have the same families but differ in the order of the genes along a chromosome. The distinction explains why researchers represent pangenomes in several different ways.
 ## Pangenomes and gene families
 To record which families occur in each genome we can use a table with one row per family and one column per genome. If we also want to know which genes occur next to one another, we can draw a graph. To read a graph we need to know what each point, or *vertex*, represents. We also need to know why the authors joined two vertices with a line, or *edge*.
 
@@ -7,7 +11,7 @@ In one type of graph each vertex represents a gene family. In another it represe
 ### PanGBank and PPanGGOLiN
 [Mainguy et al. (2026)](#ref-mainguy-2026) used PPanGGOLiN to compute the microbial pangenomes in [PanGBank](https://pangbank.genoscope.cns.fr/). Their [collections](https://github.com/labgem/PanGBank-cli/blob/de27e2efca274799d9da927dcd10d09f9525001d/README.md) include genomes from the Genome Taxonomy Database (GTDB) and a subset of the RefSeq reference sequences. Suppose we find a family in every RefSeq assembly of a species. If we include the other assemblies we may find isolates that lack the family. We therefore need to know which assemblies the authors included, particularly when many of the isolates came from a single study.
 
-In the graphs described by [Gautreau et al. (2020)](#ref-gautreau-2020) and [Arnoux et al. (2026)](#ref-arnoux-2026) for [PPanGGOLiN](https://github.com/labgem/PPanGGOLiN/blob/339a4556f5c6955eda2a0e9f1f39235e7fa2d645/README.md), two families are connected if a member of one family lies next to a member of the other in at least one genome.
+[Gautreau et al. (2020)](#ref-gautreau-2020) and [Arnoux et al. (2026)](#ref-arnoux-2026) describe the graphs used in [PPanGGOLiN](https://github.com/labgem/PPanGGOLiN/blob/339a4556f5c6955eda2a0e9f1f39235e7fa2d645/README.md). Each vertex represents a family. Two vertices are connected if members of the two families occur next to each other in at least one genome.
 
 The authors classify families according to both the genomes in which they occur and the families that occur next to them. Broadly speaking, the *persistent* families are widespread. The *shell* families are common in subsets of the population, and the *cloud* families are rare.
 
@@ -17,9 +21,9 @@ We sometimes use *neighbourhood* in a different sense when comparing genomes. We
 
 In the [PPanGGOLiN documentation](https://github.com/labgem/PPanGGOLiN/blob/339a4556f5c6955eda2a0e9f1f39235e7fa2d645/docs/user/whatsNewInV2.md) the authors distinguish information about genomes, genes, families and graph edges. To compare sets of families we need a list of the families present in each genome. To compare gene order we also need the position of each copy.
 
-You can submit queries to the public [PanGBank service](https://pangbank-api.genoscope.cns.fr/). In the [client documentation](https://github.com/labgem/PanGBank-api/blob/ca871c810a7c152a85e6bee3c48d1e85e8988baf/pangbank_api/sdk/README.md) the authors describe the summary tables and explain how to obtain individual or grouped files in HDF5 format. They deposited [data for their published example](https://zenodo.org/records/22081221) separately, as described in the [accompanying documentation](https://github.com/labgem/PanGBank-tutorial/blob/60a4fdb5e09d4460708ca07a7874e80c7adb7520/README.md). We could not confirm whether users can download the full collection anonymously or whether they may redistribute it.
+You can submit queries to the public [PanGBank service](https://pangbank-api.genoscope.cns.fr/). In the [client documentation](https://github.com/labgem/PanGBank-api/blob/ca871c810a7c152a85e6bee3c48d1e85e8988baf/pangbank_api/sdk/README.md) the authors describe the summary tables and explain how to obtain individual or grouped files in HDF5 format. They deposited [data for their published example](https://zenodo.org/records/22081221) separately, as described in the [accompanying documentation](https://github.com/labgem/PanGBank-tutorial/blob/60a4fdb5e09d4460708ca07a7874e80c7adb7520/README.md). It remains unclear whether users can download the whole collection anonymously or redistribute it.
 
-When a family occurs several times in one genome, we can count the family once, count every copy or count just the copies in excess of one. We examine the [PanGBank definitions](inventories.md#what-pangbank-counts) in Part IV to establish which of these counts we can obtain from the published summaries.
+When a family occurs several times in one genome, we can count the family once, count every copy or count just the copies in excess of one. The [PanGBank authors](https://github.com/labgem/PanGBank-api/blob/ca871c810a7c152a85e6bee3c48d1e85e8988baf/pangbank_api/models.py#L69-L130) report separate totals for genes and families. If each prediction corresponds to an intact gene, subtracting the number of families from the number of genes gives the number of additional copies. Several predictions may instead be fragments of a single gene.
 ## Other representations
 A difference in the number of families reported for the same genomes can arise during annotation or when researchers group the genes into families. In some graphs the units being compared are shorter or longer than a gene.
 
@@ -32,13 +36,13 @@ A difference in the number of families reported for the same genomes can arise d
 
 ![Three genomes and the paths they follow through shared PanGraph blocks](figures/pangraph-paths.png)
 
-*Paths through shared sequence blocks.* The pink block occurs in genome C and the purple block in genome A. We can trace a route through the graph that passes through both blocks, although none of the three genomes contains both. [PanGraph glossary](https://github.com/neherlab/pangraph/blob/c6c3c5df61743b0cd725d2024db6c6d1828fbb5b/docs/docs/glossary.md), © 2022 Neher Lab, [MIT licence](sources.md#upstream-licences), unchanged.
+*Paths through shared sequence blocks.* The pink block occurs in genome C and the purple block in genome A. We can trace a route through the graph that passes through both blocks, although none of the three genomes contains both. [PanGraph glossary](https://github.com/neherlab/pangraph/blob/c6c3c5df61743b0cd725d2024db6c6d1828fbb5b/docs/docs/glossary.md), © 2022 Neher Lab, [MIT licence](https://github.com/neherlab/pangraph/blob/c6c3c5df61743b0cd725d2024db6c6d1828fbb5b/LICENSE), unchanged.
 
-The developers of Panaroo, [PanGraph](https://github.com/neherlab/pangraph) and [PGGB](https://github.com/pangenome/pggb) distribute their software under the MIT licence. The panX authors provide source code and examples that you can browse online. We could not establish the terms for reusing the examples in bulk.
+The developers of Panaroo, [PanGraph](https://github.com/neherlab/pangraph) and [PGGB](https://github.com/pangenome/pggb) distribute their software under the MIT licence. The panX authors provide source code and examples that you can browse online. The terms for reusing the examples in bulk remain unclear.
 ## PanMAN and Panmap
 [Walia et al. (2026)](#ref-walia-2026) represented variation among genomes in a *pangenome mutation-annotated network* (PanMAN). For each tree in the network, called a *pangenome mutation-annotated tree* (PanMAT), the authors stored the sequence at the root. On each branch they recorded the substitutions, insertions, deletions and structural rearrangements they inferred. Connections between trees can represent recombination or horizontal gene transfer.
 
-If thousands of descendants inherited the same change, we can record it just once on the ancestral branch. We are particularly interested in how much storage we might save this way for the species with many closely related isolates in AllTheBacteria.
+If thousands of descendants inherited the same change, we can record it just once on the ancestral branch. How much space might this save for a densely sampled species, such as one with many closely related isolates in AllTheBacteria?
 
 As Walia and colleagues illustrate in their Figure 2, two copies of a block may have the same consensus sequence but occupy different positions in a PanMAT. Similarly, if two copies of a gene have identical sequences, we cannot tell from the sequence alone which position each copy occupied.
 
@@ -46,7 +50,7 @@ Using the authors’ program `panmanUtils`, we can export the sequences at the t
 
 Some assemblies consist of many separate stretches of sequence, called *contigs*. Walia and colleagues arranged the contigs according to the order of the corresponding sequences in a reference genome. They disregarded apparent deletions when these could be attributed to gaps in the assembly. As a result, two genes on opposite sides of a gap may appear to be neighbours purely because of the order in the reference.
 
-For each gene annotated with Bakta, we would record the original contig, the start and end positions and the strand. We could then distinguish genes that were neighbours on the same contig from those whose relative positions we inferred across a gap.
+For example, an annotation made with Bakta includes the identifier of the original contig, the start and end positions and the strand for each gene. With this information we can distinguish neighbours on the same contig from genes whose relative positions were inferred across a gap.
 
 [Kramer et al. (2026, preprint)](#ref-kramer-2026) developed [Panmap](https://github.com/amkram/panmap/blob/1dbd2754e345a225386e7e54d15cdd8d3fd781a5/docs/index.md) to locate samples in an existing PanMAN. They compared short sequences of length *k*, called *k*-mers. In the Panmap index they recorded how the set of selected *k*-mers changed along each branch.
 
@@ -56,7 +60,7 @@ In an experiment with real sequencing reads, Kramer and colleagues withheld each
 
 The authors assigned a score of zero whenever the cost at the inferred position was equal to or lower than the original cost. Several placements could therefore receive the best score. Even if two isolates are placed at the same node, they may differ in the number of copies of a gene.
 
-Walia and colleagues deposited the [PanMAN files on Zenodo](https://doi.org/10.5281/zenodo.17781629). Kramer and colleagues used several of these files for their benchmarks. We could not verify the terms for reusing the deposited genomes. The developers distribute the [PanMAN software](https://github.com/TurakhiaLab/PanMAN) under the [MIT licence](https://github.com/TurakhiaLab/PanMAN/blob/475d70bc608253bba3c86ef8d29a0947c56bb9ff/LICENSE) and [Panmap](https://github.com/amkram/panmap) under [GPLv3](https://github.com/amkram/panmap/blob/1dbd2754e345a225386e7e54d15cdd8d3fd781a5/LICENSE).
+Walia and colleagues deposited the [PanMAN files on Zenodo](https://doi.org/10.5281/zenodo.17781629). Kramer and colleagues used several of these files for their benchmarks. The terms for reusing the deposited genomes remain unclear. The developers distribute the [PanMAN software](https://github.com/TurakhiaLab/PanMAN) under the [MIT licence](https://github.com/TurakhiaLab/PanMAN/blob/475d70bc608253bba3c86ef8d29a0947c56bb9ff/LICENSE) and [Panmap](https://github.com/amkram/panmap) under [GPLv3](https://github.com/amkram/panmap/blob/1dbd2754e345a225386e7e54d15cdd8d3fd781a5/LICENSE).
 ## Alignment and homology
 In a family graph we join two families when we observe neighbouring genes. In a sequence graph we can represent a multiple alignment. By aligning two positions we propose that they descend from the same position in an ancestor, a hypothesis of *positional homology*. We may be able to recover every original sequence as a path through the graph even if we change which positions we align.
 
@@ -64,7 +68,7 @@ Consider two genomes in which two closely related copies of a gene lie side by s
 
 The way we reconstruct ancestral sequences also affects file size. [Walia et al. (2026, p. 450)](#ref-walia-2026) report that their PanMAN files were 2.4 to 7 times as large when they reconstructed ancestors by likelihood as when they used Fitch parsimony. With Fitch parsimony we choose ancestral states that minimise the number of changes to encode for a given tree and alignment. We can thus obtain a smaller file without knowing whether the inferred ancestral sequences are a better account of the history of a particular gene.
 
-[Wong, Suchard and Huelsenbeck (2008)](#ref-wong-2008) showed how uncertainty about the alignment can change phylogenetic conclusions. For each family we would keep the alignment and identify the copies used to estimate the tree. We could then see whether two groups of researchers included different loci or aligned the same sequences differently. If the authors combined the alignments of all the core genes and reported a single value for the support for a branch, we could not distinguish those effects from that value alone.
+[Wong, Suchard and Huelsenbeck (2008)](#ref-wong-2008) showed how uncertainty about the alignment can change phylogenetic conclusions. Consider two groups of researchers who inferred different trees for the same family. With the original alignments and a list of the copies that each group included, we can tell whether the researchers chose different loci or aligned the same sequences differently. If the authors combined the alignments of all the core genes and reported a single value for the support for a branch, we could not distinguish those effects from that value alone.
 ## References
 <a id="ref-arnoux-2026"></a>Arnoux et al. (2026). [PPanGGOLiN software]. *Journal of Open Source Software, 11101*. [doi:10.21105/joss.11101](https://doi.org/10.21105/joss.11101)
 

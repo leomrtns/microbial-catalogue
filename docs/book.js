@@ -83,13 +83,15 @@ function bookNavigation(hook, vm) {
     const sidebar = document.querySelector('.sidebar-nav');
     const chapters = [...sidebar.querySelectorAll('a.page-link[href^="#/"]')];
     const current = chapters.findIndex(a => a.parentElement.getAttribute('aria-current') === 'page');
-    if (current < 0) return;
+    if (current < 0) {
+      document.title = vm.config.name;
+      return;
+    }
 
     // Docsify omits link title attributes on touch screens.
     const active = chapters[current];
     document.title = active.textContent + ' - ' + vm.config.name;
     active.scrollIntoView({block: 'nearest', behavior: 'instant'});
-    if (current === 0) return; // No chapter navigation on the title page.
 
     const article = document.querySelector('.markdown-section');
     if (article.querySelector('.reading-order')) return;
@@ -105,7 +107,10 @@ function bookNavigation(hook, vm) {
     nav.className = 'reading-order';
     nav.setAttribute('aria-label', 'Chapter navigation');
     for (const step of [-1, 1]) {
-      const destination = chapters[current + step];
+      // The book title already links home, outside the chapter list.
+      const destination = current === 0 && step === -1
+        ? document.querySelector('.app-name-link')
+        : chapters[current + step];
       if (!destination) continue;
       const a = document.createElement('a');
       a.href = destination.getAttribute('href');

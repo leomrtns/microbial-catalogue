@@ -84,7 +84,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Fail on stale references without writing files")
     args = parser.parse_args()
-    records = bibliography(ROOT / "references.bib")
+    records = bibliography(Path(__file__).with_name("references.bib"))
     cited = set()
     pending = {}
     for path in sorted((ROOT / "docs").glob("*.md")):

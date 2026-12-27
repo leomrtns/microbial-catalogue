@@ -3,7 +3,7 @@ For how many assemblies do we know the country of collection? For how many of th
 
 For that reason we keep the records we import, together with their sources and releases, in a catalogue on disk. For each study we save a separate description of how we selected the records. If two researchers obtain different counts, they can then check whether they used different versions of the source or applied different selection criteria.
 
-The examples below use the Python metadata pilot. The first section describes how we would record the results of an annotation. To try the software with public metadata, you can go straight to the [instructions for importing the published tables](catalogue.md#run-with-the-published-metadata).
+For this experiment we developed the [metadata pilot](quickstart.md#install), a Python program for importing and comparing tables. We use it here to link records across tables and save the selection for a particular study. The first section describes how we would record the results of an annotation. To try the software with public metadata, you can go straight to the [instructions for importing the published tables](catalogue.md#run-with-the-published-metadata).
 ## Recording biosynthetic regions
 Suppose you have a list of predicted biosynthetic regions. An assembly is missing from the list. Did the researchers find no regions in that assembly, or did they encounter a problem when processing it? To tell the difference, you need a record of which assemblies they processed successfully.
 
@@ -35,20 +35,20 @@ We know which releases the combined file covers. Without a record of when each a
 
 A change to an existing record can also affect a comparison between years. For instance, taxonomists may revise the criteria for assigning a species name. An assembly may then appear without its earlier species name even though nobody removed the assembly. Keep the source and date of each classification so that you can distinguish a change in classification from a change in sampling. Likewise, if the annotation failed or is missing, you cannot infer that a gene was absent.
 ## Local workflow
-On Linux, use `python -m pilot collect` to import local metadata files and any related tables. You specify the files and their sources in a text file called a *plan*. The program writes a separate compressed table in Parquet format for each input. We call each of these tables a *partition*. After checking the tables, the program writes their names and locations to `catalogue.json`. This file is the *manifest*. Consult it to see which partitions belong to the current version of the catalogue.
+On Linux, use `python -m experiments.metadata_pilot collect` to import local metadata files and any related tables. You specify the files and their sources in a text file called a *plan*. The program writes a separate compressed table in Parquet format for each input. We call each of these tables a *partition*. After checking the tables, the program writes their names and locations to `catalogue.json`. This file is the *manifest*. Consult it to see which partitions belong to the current version of the catalogue.
 
 If you interrupt the import, you can run the same command again. The program stores the information needed to check each completed partition alongside the partition itself. You need only Python and DuckDB, the database software used by the pilot. You can resume the import without a separate workflow engine.
 
 You can also register existing pangenome archives in PanMAN format. The program records the supplier and the releases you specify, together with the file size and checksum. It does not build or decode these archives. To find out whether a particular assembly occurs in one, you would need to examine the archive separately.
 ### Reproduce the linked tables
-After installing the pilot, run the command below from the repository root. In the [study plan](https://github.com/leomrtns/microbial-catalogue/blob/main/pilot/expanded.toml) we give a source and a SHA-256 checksum for each input. With `--download`, the program retrieves any missing files from the specified GitHub revisions and saves them in `../atb-metadata` and `../pilot-expansion`.
+After installing the pilot, run the command below from the repository root. In the [study plan](https://github.com/leomrtns/microbial-catalogue/blob/main/experiments/linked-metadata.toml) we give a source and a SHA-256 checksum for each input. With `--download`, the program retrieves any missing files from the specified GitHub revisions and saves them in `../atb-metadata` and `../pilot-expansion`.
 
 The program runs the import twice so that you can see which tables it reused on the second run. With `--audit`, it also reads each input independently and compares the values, in row order, with the saved table. For MITE this comparison starts with the tables of identifiers and citations extracted from the original files.
 
 ```sh
 # Keep the reusable catalogue separate from the report for this run.
 # Compare every saved value with the delimited source using a second reader.
-python -m pilot.expanded ../linked-catalogue ../linked-report --download --audit
+python -m experiments.metadata_pilot.expanded ../linked-catalogue ../linked-report --download --audit
 ```
 
 The first path names the catalogue. Keep using that directory if you want to reuse the same partitions. The second names the report directory. Choose a new one for each run. If the existing catalogue contains different ATB inputs, the program stops to avoid replacing them. In that case choose a new catalogue directory too.
@@ -60,7 +60,7 @@ For each status in MITE, how many enzyme entries are there? How many distinct ac
 We start with the complete list of MITE entries and look up the corresponding pairs of identifiers. With a left join we keep the entry even if the authors listed no MIBiG accession for it. We have no need for the table of citations here. Including it would give us several rows for a pair supported by several publications.
 
 ```python
-from pilot.collection import open_collection
+from experiments.metadata_pilot.collection import open_collection
 
 # Open the saved Parquet tables without reading the downloaded files again.
 with open_collection("../linked-catalogue") as db:
@@ -85,7 +85,7 @@ You can specify the expected row count in `rows`. For an empty table you must se
 
 On restart the program recalculates the checksums of the inputs and the saved tables. Each supplementary table keeps its original name and source. To keep several editions, give each a different name and state its key explicitly. If you change a predefined table, use a separate catalogue directory. Check the terms in the source notes before sharing the outputs.
 ### Run with the published metadata
-If you only need the ATB metadata, install DuckDB under Python 3.11 or later, activate the virtual environment and run the commands below from the repository root. The [plan in TOML format](https://github.com/leomrtns/microbial-catalogue/blob/main/pilot/atb.toml) specifies the path to the combined table in `../atb-metadata` and the SHA-256 checksum of the original 12,121,411-byte file. The download contains only the combined metadata.
+If you only need the ATB metadata, install DuckDB under Python 3.11 or later, activate the virtual environment and run the commands below from the repository root. The [plan in TOML format](https://github.com/leomrtns/microbial-catalogue/blob/main/experiments/atb-202408.toml) specifies the path to the combined table in `../atb-metadata` and the SHA-256 checksum of the original 12,121,411-byte file. The download contains only the combined metadata.
 
 ```sh
 # Keep the public table and all generated outputs outside the repository.
@@ -102,13 +102,13 @@ if [ ! -e "$table" ]; then
 fi
 
 # Run once to import, then repeat to check reuse of the same partition.
-python -m pilot collect pilot/atb.toml ../local-catalogue
-python -m pilot collect pilot/atb.toml ../local-catalogue
+python -m experiments.metadata_pilot collect experiments/atb-202408.toml ../local-catalogue
+python -m experiments.metadata_pilot collect experiments/atb-202408.toml ../local-catalogue
 ```
 
 Compare the number of records in the first report with the source inventory. For a new catalogue, expect one new partition. You do not need any PanMAN files to complete this import. In the second report, look for `parts_built: 0`, `parts_reused: 1` and `published: false`. The program reused the existing partition and left the catalogue manifest unchanged.
 
-If the destination is on a USB drive, you can put temporary files on the internal disk with `python -m pilot --scratch /path/to/local/scratch collect …`. Use a directory that already exists. Allow space for two uncompressed CSV copies, the Parquet output and any temporary files DuckDB writes when it runs short of memory.
+If the destination is on a USB drive, you can put temporary files on the internal disk with `python -m experiments.metadata_pilot --scratch /path/to/local/scratch collect …`. Use a directory that already exists. Allow space for two uncompressed CSV copies, the Parquet output and any temporary files DuckDB writes when it runs short of memory.
 ### Extend the plan
 The program interprets relative paths from the directory containing the plan. If you keep a personal copy outside Git, adjust the paths accordingly. Each `[[metadata]]` entry describes a single file. Cite its origin in `source` and list the batches it covers in `releases`.
 
@@ -139,14 +139,14 @@ releases = ["r0.2", "2024-08"]
 
 For both `[[metadata]]` and `[[panman]]` you can include `sha256` if you have a checksum from a trusted source. The program records a checksum for each file in either case. You must check the licence separately. Registration involves no validation of the internal format of a PanMAN archive.
 ## Make a small study view
-With the supplied ATB plan, you can use the [Python interface](https://github.com/leomrtns/microbial-catalogue/blob/main/pilot/collection.py) to query two tables in DuckDB. In `records` you can read the assembly metadata across all partitions. Where a column is absent from a partition you will see nulls in that column. The `panman` table lists one row per registered archive. If you join the two tables on release alone, you will associate every assembly with every archive from that release, regardless of which assemblies are actually in each archive.
+With the supplied ATB plan, you can use the [Python interface](https://github.com/leomrtns/microbial-catalogue/blob/main/experiments/metadata_pilot/collection.py) to query two tables in DuckDB. In `records` you can read the assembly metadata across all partitions. Where a column is absent from a partition you will see nulls in that column. The `panman` table lists one row per registered archive. If you join the two tables on release alone, you will associate every assembly with every archive from that release, regardless of which assemblies are actually in each archive.
 
 For each supplementary table in the plan, you can also query a *view*, a named query that you can read as a table.
 
 To find out how many assemblies in the Forde export have both a country and a collection year, we create a temporary view. In this export the authors used the text `NA` for missing values. The importer preserves that text because the convention varies from one source to another. We exclude `NA` and empty cells in this query and leave the original table unchanged.
 
 ```python
-from pilot.collection import open_collection
+from experiments.metadata_pilot.collection import open_collection
 
 # Read the published Parquet files without reopening the input archives.
 with open_collection("../local-catalogue") as db:
@@ -173,7 +173,7 @@ To keep the records from 2020 with a reported country, run the next example when
 ```python
 from pathlib import Path
 from shutil import copyfile
-from pilot.collection import open_collection
+from experiments.metadata_pilot.collection import open_collection
 
 # Use a new destination for this particular selection.
 root = Path("../local-catalogue")

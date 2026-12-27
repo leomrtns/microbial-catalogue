@@ -7,9 +7,10 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-ATB = ROOT / "results/atb-202408"
-LINKED = ROOT / "results/linked-metadata"
+EXPERIMENTS = Path(__file__).resolve().parent
+ROOT = EXPERIMENTS.parent
+ATB = EXPERIMENTS / "atb-202408"
+LINKED = EXPERIMENTS / "linked-metadata"
 
 
 def check(condition, message):
@@ -69,10 +70,10 @@ def check_atb(book):
 
 def check_surveillance(book):
     """The projection retains groups, so only their relative sizes can be checked."""
-    groups = read_csv(ROOT / "tests/data/study_counts.csv")
+    groups = read_csv(EXPERIMENTS / "example-data/study_counts.csv")
     totals = [sum(int(row[col]) for row in groups) for col in ("surveillance", "research", "unknown")]
     largest = max(int(row["surveillance"]) for row in groups)
-    section = book.split("### Representation of surveillance studies", 1)[1].split("####", 1)[0]
+    section = book.split("## Representation of surveillance studies", 1)[1].split("\n#", 1)[0]
     for value in [len(groups), sum(totals), *totals, largest]:
         check(f"{value:,}" in section, "Update the study totals")
     check(f"{largest / totals[0]:.2%}" in section, "Update the largest share of surveillance counts")
@@ -81,7 +82,8 @@ def check_surveillance(book):
 
 def check_linked(book):
     """Reuse the pilot's open-data audit and byte comparisons of SQL results."""
-    subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "test_expanded.py"],
+    tests = EXPERIMENTS / "metadata_pilot/tests"
+    subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", tests, "-p", "test_expanded.py"],
                    cwd=ROOT, check=True)
     audit = json.loads((LINKED / "audit.json").read_text(encoding="utf-8"))
     for name, table in audit.items():

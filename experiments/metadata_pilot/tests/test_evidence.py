@@ -6,12 +6,12 @@ from pathlib import Path
 
 import duckdb
 
-from pilot.tables import check_references, check_tables, region_counts
+from experiments.metadata_pilot.tables import check_references, check_tables, region_counts
 
 
 class EvidenceTests(unittest.TestCase):
     def setUp(self):
-        self.file = Path(__file__).with_name("data") / "dated_records.csv"
+        self.file = Path(__file__).resolve().parents[2] / "example-data" / "dated_records.csv"
 
     def test_key_contracts(self):
         # Only the plan is inspected here. No biological records are created.

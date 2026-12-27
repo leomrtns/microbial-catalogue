@@ -3,14 +3,14 @@ In the [study of linked metadata](../../docs/results.md#linked-metadata) we impo
 
 The remaining three tables describe enzymes in MITE, their links to biosynthetic gene clusters in MIBiG and the publications the MITE curators cited for each link. We used the curators’ records independently of any predictions for the ATB assemblies.
 ## Reproduction
-Install the [specified version of DuckDB](../../pilot/requirements.txt) under Python 3.11 or later on Linux. Run this command from the repository root. Choose a new directory for the report on each run.
+Install the [specified version of DuckDB](../metadata_pilot/requirements.txt) under Python 3.11 or later on Linux. Run this command from the repository root. Choose a new directory for the report on each run.
 
 ```sh
 # Fetch missing public inputs, test restart and compare every field in file order.
-python -m pilot.expanded ../linked-catalogue ../linked-report --download --audit
+python -m experiments.metadata_pilot.expanded ../linked-catalogue ../linked-report --download --audit
 ```
 
-We recorded the source and checksum of each input in [the plan](../../pilot/expanded.toml). To see how we calculated the three summary tables, read the [SQL queries](../../pilot/sql/). Compare `initial.json` with `restart.json` to see which tables the program imported on the first run and which it reused on the second.
+We recorded the source and checksum of each input in [the plan](../linked-metadata.toml). To see how we calculated the three summary tables, read the [SQL queries](queries/). Compare `initial.json` with `restart.json` to see which tables the program imported on the first run and which it reused on the second.
 
 With `--audit` the program compares each field in the six input tables with the corresponding value in the saved Parquet files. For MITE the comparison starts with the tables of identifiers, status and citations that we extracted from the original records. See `outputs.json` for the input checksums and the sizes and checksums of the outputs.
 ## Files and reuse

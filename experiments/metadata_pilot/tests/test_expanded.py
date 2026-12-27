@@ -7,14 +7,14 @@ from pathlib import Path
 
 import duckdb
 
-from pilot.collection import collect
-from pilot.expanded import PLAN, _audit, _ensure
-from pilot.tables import sha256
+from experiments.metadata_pilot.collection import collect
+from experiments.metadata_pilot.expanded import PLAN, QUERIES, _audit, _ensure
+from experiments.metadata_pilot.tables import sha256
 
 
 class PublishedResultsTests(unittest.TestCase):
     def setUp(self):
-        self.results = PLAN.parents[1] / "results" / "linked-metadata"
+        self.results = PLAN.parent / "linked-metadata"
         self.manifest = json.loads((self.results / "outputs.json").read_text())
 
     def test_manifest_and_reuse(self):
@@ -40,7 +40,7 @@ class PublishedResultsTests(unittest.TestCase):
                 item = dict(self.manifest["partitions"][name], file=str(path))
                 self.assertEqual(_audit(db, item, name)["rows"], item["rows"])
             for name in ("gtdb_coverage", "mite_coverage"):
-                query = (PLAN.parent / "sql" / f"{name}.sql").read_text()
+                query = (QUERIES / f"{name}.sql").read_text()
                 dest = Path(tmp) / f"{name}.csv"
                 db.sql(query).write_csv(str(dest), header=True)
                 self.assertEqual(dest.read_bytes(), (self.results / dest.name).read_bytes())
@@ -57,7 +57,7 @@ class PublishedResultsTests(unittest.TestCase):
     def test_fixed_study_preserves_a_different_collection(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            source = PLAN.parents[1] / "tests" / "data" / "inventory.csv"
+            source = PLAN.parent / "example-data/inventory.csv"
             plan = root / "local.toml"
             plan.write_text(f'''[[metadata]]
 file = "{source}"

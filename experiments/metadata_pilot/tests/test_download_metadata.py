@@ -15,7 +15,7 @@ from urllib.error import HTTPError
 
 import duckdb
 
-from pilot import download_metadata as metadata
+from experiments.metadata_pilot import download_metadata as metadata
 
 
 class Response(io.BytesIO):
@@ -37,12 +37,12 @@ class MetadataDownloads(unittest.TestCase):
         self.keys = list(metadata.SOURCES)
         self.name = metadata.SOURCES[self.keys[0]][0]
         self.http = self.enterContext(
-            patch("pilot.download_metadata.urllib.request.build_opener")
+            patch("experiments.metadata_pilot.download_metadata.urllib.request.build_opener")
         ).return_value.open
         path = Path(tmp.name) / "test-only.parquet"
         # Exercise transfer and the preview projection with published fields.
         # The ordinal stands in for the private key only in this transport test.
-        source = Path(__file__).with_name("data") / "dated_records.csv"
+        source = Path(__file__).resolve().parents[2] / "example-data" / "dated_records.csv"
         with duckdb.connect() as db:
             db.execute("""
                 COPY (

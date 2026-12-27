@@ -21,7 +21,8 @@ from .download_metadata import HTTPSRedirects
 from .tables import sha256
 
 
-PLAN = Path(__file__).with_name("expanded.toml")
+PLAN = Path(__file__).resolve().parents[1] / "linked-metadata.toml"
+QUERIES = PLAN.parent / "linked-metadata/queries"
 RAW = "https://raw.githubusercontent.com"
 FORDE = f"{RAW}/FordeGenomics/Metadata_AllTheBacteria/0776371a03c1765caaa49e430f58771c755a2732/202408/output"
 TAX = f"{RAW}/pirovc/multitax/5abbccd81a7b3f2d53e54999e28e7e438ca14e73/data/gtdb"
@@ -136,7 +137,7 @@ def reproduce(root, output, scratch=None, download=False, audit=False):
             if audit:
                 _json(report / "audit.json", {name: _audit(db, t, name) for name, t in parts.items()})
             for name in ("atb_quality", "gtdb_coverage", "mite_coverage"):
-                sql = (PLAN.parent / "sql" / f"{name}.sql").read_text(encoding="utf-8")
+                sql = (QUERIES / f"{name}.sql").read_text(encoding="utf-8")
                 db.sql(sql).write_csv(str(report / f"{name}.csv"), header=True)
 
         # The Forde exports are excluded from redistribution. Only the GTDB

@@ -1,6 +1,8 @@
 # Work with snapshots
 Suppose you find a country in this year’s export that was missing from last year’s. Did someone add a sample from that country, or supply the location for a sample already in the collection? To tell the difference, compare the identifiers in the two exports. This works only if each identifier refers to the same record in both versions.
 
+In this chapter we use the *metadata pilot*, our Python program for importing and comparing tables, to distinguish changes to existing records from additions and removals. You can [install the program](quickstart.md#install) and follow the examples with a table of your own.
+
 A *snapshot* is a copy of a complete table as it stood at a particular time. Save each snapshot in a new directory. Some publishers distribute only the additions since the last release. For AllTheBacteria, for example, you need the original release and the subsequent additions. The next chapter explains how to combine them.
 ## Input format
 Prepare a comma-separated file (CSV) in UTF-8 with a header and at least one data row. Name the first column `record_id` and include at least one metadata column. Give each column a different name. Start with a lower-case letter and use only lower-case letters, digits and underscores.
@@ -14,7 +16,7 @@ From the repository root, with the pilot installed, supply the path to your CSV 
 
 ```sh
 # Import the preview and save the table and its description together.
-python -m pilot snapshot ../atb-metadata/metadata-preview.csv ../preview-v1
+python -m experiments.metadata_pilot snapshot ../atb-metadata/metadata-preview.csv ../preview-v1
 ```
 
 The program copies the source file to temporary storage and calculates a SHA-256 checksum as it reads the file. DuckDB ([Raasveldt and Mühleisen, 2019](#ref-raasveldt-2019)) writes a compressed table in Parquet format. The program then reads the table back to check the identifiers, count the rows and count empty cells in each field. Only after these checks succeed does it put the two files below in the new directory.
@@ -30,7 +32,7 @@ Use this command with the directories of two complete snapshots, giving the earl
 
 ```sh
 # Count differences between two saved tables using their shared identifier scheme.
-python -m pilot compare ../earlier-version ../later-version
+python -m experiments.metadata_pilot compare ../earlier-version ../later-version
 ```
 
 | Result | Interpretation |
@@ -53,7 +55,7 @@ You can also import a file from Python. In the example below `source` is the pat
 
 ```python
 from pathlib import Path
-from pilot.catalogue import snapshot
+from experiments.metadata_pilot.catalogue import snapshot
 
 # Locate the input CSV relative to the repository root.
 source = Path("../atb-metadata/metadata-preview.csv")

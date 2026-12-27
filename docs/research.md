@@ -1,5 +1,7 @@
 # Which copy represents a lineage?
 Some bacteria have several copies of a ribosomal RNA gene. In a gene tree, one copy may cluster with sequences from one species and another copy with sequences from a different species. Which species is more closely related to the bacterium? If we kept just one copy per genome, our answer might depend on which copy we chose. With both copies we can investigate why their histories appear to differ.
+
+Researchers often use ribosomal RNA genes to identify bacteria. The properties of a gene that make it useful for identification may have little bearing on how well we can reconstruct the history of a group of species. We can examine this distinction by comparing published trees for different parts of the same ribosomal genes. We can also ask when the extra copies arose.
 ## Identifying a species and resolving its relatives
 We might identify every member of a species correctly from the sequence of a marker and still know very little about the relationships among those individuals. Even if we could identify all the species in the collection just as reliably, we would still need to establish the order in which they diverged.
 
@@ -11,7 +13,7 @@ When a gene occurs several times in a genome, we can often distinguish the copie
 
 There is a limit to what we can infer from gene order. If the whole stretch of DNA was duplicated, the two copies could have exactly the same neighbours. We therefore need to know how often the whole arrangement occurs in each genome.
 
-In the experimental [Phylobarcode project](https://github.com/leomrtns/phylobarcode/tree/99bc10ee166003c852a70b3d28fc1e22ae8fdd85) we could compare the trees for neighbouring genes whose order is conserved. Do we infer the same position for a lineage from each gene? When we estimate a tree from a long stretch of sequence, we may find strong support for a branch even if most of the evidence comes from a single gene. For this comparison we would restrict the published trees for individual genes to the same set of genomes.
+Consider a group of neighbouring genes whose order is conserved. If we used each gene in turn as a marker, would we infer the same position for a lineage? This question is relevant to the choice of markers in [Phylobarcode](https://github.com/leomrtns/phylobarcode/tree/99bc10ee166003c852a70b3d28fc1e22ae8fdd85). When we estimate a tree from a long stretch of sequence, we may find strong support for a branch even if most of the evidence comes from a single gene. To find out how much each gene contributes, we could compare published trees for the individual genes on the same set of genomes.
 
 We would also want to know which genomes we had to exclude. If we required the whole region to be intact, we might exclude most of the members of one lineage. We could use a more inclusive species tree to see whether this had happened and judge how widely our conclusions apply.
 ## Three histories behind a gene tree
@@ -35,7 +37,7 @@ If we move the root of a species tree, the branches of the unrooted tree remain 
 
 Using families with multiple copies from the PhyloToL collection, [Cerón-Romero et al. (2022)](#ref-ceron-romero-2022) compared proposed roots of the eukaryotic tree. They sampled a wide diversity of microbial eukaryotes. Their preferred root separated the opisthokonts, which include fungi and animals, from the other eukaryotes.
 
-The authors also examined how their conclusions depended on the inclusion of lineages that had lost many genes. In a microbial catalogue we would have a similar reason to examine the effect of including groups with unusually small genomes.
+The authors also examined how their conclusions depended on the inclusion of lineages that had lost many genes. In a comparison of microbial genomes, the same concern arises when some groups have unusually small genomes.
 
 With [guenomu](https://github.com/leomrtns/guenomu/tree/033bd1c94db14ef17e547c5f4d2ddc9305e919ac) we could ask whether we infer a different root when we retain multiple copies. For each proposed root we would estimate its *posterior probability*, the probability of that root given the gene trees and our model. In this model we can account for uncertainty in the gene trees and include different sets of species in different families ([de Oliveira Martins et al. 2016](#ref-deoliveiramartins-2016), [de Oliveira Martins and Posada 2017](#ref-deoliveiramartins-2017)).
 
@@ -44,7 +46,7 @@ For each family we would compare the same species twice, once with all the copie
 So far we have considered how the choice of copies affects our estimate of the species tree. We could also start with a tree inferred from other gene families. When in the history of a particular lineage did its members come to have several copies of the ribosomal operon?
 
 We could start with two possible states for each genome, one complete operon or several. If we can see just one copy in a fragmented assembly, we may be unable to decide between these states because another copy might be missing from the assembly. Even with complete assemblies, we would face a separate problem if the isolates of a species differed in copy number. We would lose that variation by assigning the whole species a single state.
-
+### Reconstructing ancestral copy numbers
 For lineages in which we know the states of the present-day genomes, we could use [Obuina](https://github.com/leomrtns/obuina/blob/9658fa9123ef8c32211feb5ff85be0f06706b93c/docs/tutorial-discrete.md) to reconstruct ancestral states in two ways. Under parsimony we would ask which states are compatible with the fewest changes along the tree. Under a model in which the rates of change in the two directions are equal, we could estimate the probability of each state at an ancestral node, taking branch lengths into account.
 
 In both cases we would be distinguishing only between one copy and several. We could not detect a change from two copies to five, for example, because we would have assigned both genomes the same state.

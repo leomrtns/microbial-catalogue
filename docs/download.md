@@ -1,9 +1,11 @@
 # Download public metadata
+Suppose a researcher reported collecting a sample between March and May 2020. For an annual count we can assign the sample to 2020. For a monthly count we have no way of choosing between March, April and May. In this chapter we compare two sources of collection dates and explain how to download the original descriptions with the Python program we developed for the metadata pilot.
+
 The Forde group extracted countries and collection years from the metadata for AllTheBacteria (ATB), the assembly project described by [Hunt et al. (2024)](#ref-hunt-2024). You can use their table to compare the countries where researchers collected samples in different years. To see whether someone reported an exact date or a range of dates, you need the original text. The Forde group’s table omits that wording, as well as the original descriptions of places.
 
 If you use the Forde export, follow the instructions for the [collection command](catalogue.md#run-with-the-published-metadata). The file is a compressed table with tabs between fields. The separate `snapshot` command expects a comma-separated file (CSV) with a `record_id` column.
 
-To examine the original descriptions, use the [Python downloader](https://github.com/leomrtns/microbial-catalogue/blob/main/pilot/download_metadata.py) on a computer with access to the Open Science Framework (OSF). The ATB team deposited historical copies of European Nucleotide Archive (ENA) metadata there. You can examine the collection dates and locations without downloading sequence files in FASTA format or annotations from Bakta.
+To examine the original descriptions, use the [Python downloader](https://github.com/leomrtns/microbial-catalogue/blob/main/experiments/metadata_pilot/download_metadata.py) on a computer with access to the Open Science Framework (OSF). The ATB team deposited historical copies of European Nucleotide Archive (ENA) metadata there. You can examine the collection dates and locations without downloading sequence files in FASTA format or annotations from Bakta.
 ## Run on Linux
 Run the commands below from the repository’s top directory using Python 3.11 or later. If you installed the pilot earlier, you only need to activate its virtual environment with `. .venv/bin/activate`.
 
@@ -12,14 +14,14 @@ Run the commands below from the repository’s top directory using Python 3.11 o
 python3 -m venv .venv
 . .venv/bin/activate
 # Install the packages required by the pilot in that environment.
-python -m pip install -r pilot/requirements.txt
+python -m pip install -r experiments/metadata_pilot/requirements.txt
 ```
 
 Choose a directory with several GiB free for the complete tables, even if you only want to read a few records. The command below saves the files in a directory beside the repository. To use a USB disk, replace `../atb-metadata` with a path on the mounted drive.
 
 ```sh
 # Fetch the selected tables and write a small CSV alongside the full files.
-python pilot/download_metadata.py ../atb-metadata --preview
+python -m experiments.metadata_pilot.download_metadata ../atb-metadata --preview
 ```
 
 The script processes one table at a time and contacts OSF only for files you do not already have. Omit `--preview` if you only need the original tables and a summary. To list the filenames without downloading or writing anything, use `--plan`.
@@ -36,7 +38,7 @@ You can save the preview as a [pilot snapshot](snapshots.md). Use a new director
 
 ```sh
 # Import the preview and save the table and its description together.
-python -m pilot snapshot ../atb-metadata/metadata-preview.csv ../preview-v1
+python -m experiments.metadata_pilot snapshot ../atb-metadata/metadata-preview.csv ../preview-v1
 ```
 ## Which files are included
 By default the script downloads the three tables listed below. The ATB team describe [which metadata they had obtained by August 2024](https://github.com/AllTheBacteria/ATB_website/blob/main/src/content/docs/docs/metadata_sqlite.md#L57-L88). We used the file identifiers from their [official list of sources](https://github.com/AllTheBacteria/atb-cli/blob/cce6a82ac6b1a878cb3efb54aa760c74895cbfca/internal/sources/sources.go#L42-L47).
@@ -53,7 +55,7 @@ To start with one table, specify its label after `--snapshot`. You can repeat th
 
 ```sh
 # Limit the download and preview to the table for the specified date.
-python pilot/download_metadata.py ../atb-metadata --snapshot 2024-08-01 --preview
+python -m experiments.metadata_pilot.download_metadata ../atb-metadata --snapshot 2024-08-01 --preview
 ```
 ## Read the summary
 In `metadata-summary.json`, look under `nonblank` for the number of rows with a value in each column. The script ignores spaces at either end of a value. It counts text such as `unknown` as a value, so you may find fewer usable locations than nonblank entries.
@@ -66,7 +68,7 @@ If you already have the tables, put them in the chosen directory under the filen
 
 ```sh
 # Read the local copies and create the preview without contacting the archive.
-python pilot/download_metadata.py ../atb-metadata --offline --preview
+python -m experiments.metadata_pilot.download_metadata ../atb-metadata --offline --preview
 ```
 
 If OSF denies access, the script stops without retrying. During a download the script writes to a temporary file. Only after the transfer and the checks on the table succeed does it move the file to its final location. If the transfer breaks off, you keep the completed tables. The next time you run the command, the download of the missing table starts again from the beginning.

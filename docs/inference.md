@@ -1,11 +1,13 @@
 # Phylogenomic inference
-When two research groups infer different relationships among species from different genes, it is worth asking which species each group sampled. For example, one group may have placed species A and B together in a gene tree. If the other group never sampled B, we cannot use their tree to test that relationship. Before we conclude that the genes have different histories, we need to establish which relationships we can distinguish in each tree.
+How can we infer the history of species from genes that may have different histories? In *phylogenomics* we compare evidence from many parts of the genome. We can estimate a tree for each gene family and ask which branches of the species tree we recover consistently. To interpret agreement or disagreement among those trees, we first need to know which comparisons were possible.
+
+For example, suppose one group of researchers placed species A and B together in a gene tree. A second group, studying a different gene, placed A next to C. If the second group never sampled B, we cannot use their tree to test the proposed relationship between A and B. We have no reason yet to conclude that the genes have different histories.
 ## From loci to trees
 Each tip of a gene tree represents a sequence. Often we also need to know which copy of the gene was sequenced. Suppose a gene was duplicated and only one of the resulting copies, or *paralogues*, lies in a region we want to study. If the copies have identical sequences and we record only the sequence identifier, we cannot tell which copy a tip represents.
 
 The position of each copy matters because genes that lie close together on a chromosome can be inherited or transferred together. We might then infer the same history for several genes because of a single event.
 
-For each published tree we would record which species each tip belongs to, which edition of the family classification the authors used and how they aligned the sequences. We may infer different trees from the same sequences if we align them differently. If we change the definition of the family, we may even change which sequences we include.
+For each published tree we need to know which species each tip belongs to, which edition of the family classification the authors used and how they aligned the sequences. We may infer different trees from the same sequences if we align them differently. If we change the definition of the family, we may even change which sequences we include.
 ### What the software estimates
 When we align sequences, we propose that the positions in each column correspond to one another. A multiple alignment obtained with MAFFT ([Katoh and Standley, 2013](#ref-katoh-2013)) is one such proposal. If we then use IQ-TREE ([Minh et al., 2020](#ref-minh-2020b)) to estimate a tree, the relationships we infer depend on both the alignment and the model of sequence evolution. With one alignment we may find strong support for a division of the sequences into two groups. With another equally plausible alignment we may no longer recover that division.
 
@@ -21,25 +23,27 @@ To calculate the likelihood of the observations for a given tree, we sum over al
 
 In this way we can compare trees even when we have many unobserved ancestors. The likelihood still depends on which positions we put in the same column of the alignment.
 ## Identity across the chosen families
-In the proposed catalogue we would compare two genomes one family at a time. For each family we would check that the same sequences occur in both genomes and that each sequence occurs equally often in the two. We would call the genomes identical across the selected families only if both conditions held for every family. The choice between comparing coding DNA and comparing proteins depends on the question. Two coding sequences can differ at a nucleotide yet encode the same amino acid at that position. Such *synonymous substitutions* distinguish genomes that we might otherwise group together on the basis of their proteins.
+Two isolates may be indistinguishable for a given set of gene families. What would justify using a single representative in a phylogeny? For each family we can ask whether the two genomes contain the same sequences and whether each sequence occurs equally often in both genomes. Only if both conditions hold for every family are the genomes identical across the families under study.
 
-If we could not assign a gene to a family with confidence, we would record that uncertainty. We would need separate evidence to conclude that a family was absent.
+The choice between comparing coding DNA and comparing proteins depends on the question. Two coding sequences can differ at a nucleotide yet encode the same amino acid at that position. Such *synonymous substitutions* distinguish genomes that we might otherwise group together on the basis of their proteins.
 
-We could give identical sequences the same identifier and still record the position of every copy in its original assembly. For each sample we would keep the date and locality of collection, including the sources of any conflicting accounts.
+Sometimes we cannot assign a gene to a family with confidence. In that case the assignment remains unresolved. We would need separate evidence to conclude that the family was absent.
 
-Suppose the authors of a study used Panmap to place sequencing reads on a pangenome mutation-annotated network (PanMAN), a set of connected trees representing variation among genomes. For each placement we would record the sample, the reference network and the node chosen. In particular, we would distinguish a sampled genome from a reconstructed ancestor.
+It is possible to give identical sequences the same identifier and still record the position of every copy in its original assembly. Likewise, even when two isolates have identical sequences, the dates and places of collection may differ. If accounts of a sample conflict, we need to know the source of each account.
 
-PanGBank is a collection of microbial pangenomes. Suppose we included some of the same assemblies in our catalogue. For each assembly we could count how many families occur in multiple copies and compare our count with the one published in PanGBank. If the counts differed, we would first check whether a gene annotated as a single locus in one collection had been split into fragments in the other.
+Two isolates can even have the same position in a tree without having identical sequences. Researchers use Panmap to place sequencing reads on a pangenome mutation-annotated network (PanMAN), a set of connected trees representing variation among genomes. To interpret a placement we need to identify the sample, the reference network and the node chosen. That node may represent a sampled genome or a reconstructed ancestor.
+### Comparing classifications of the same loci
+Suppose we compare family assignments in PanGBank, a collection of microbial pangenomes, with those published by another group for the same assemblies. We might find different numbers of families with multiple copies in the same assembly. Before attributing this difference to the definition of the families, we would need to check whether a gene annotated as a single locus in one collection had been split into fragments in the other.
 
-Even for the same loci we may disagree on how to define a family. Consider two copies that arose by duplication in a distant ancestor. In the OMA orthology database we may find the two copies in separate groups if we choose a reference ancestor in which both copies were already present. On the basis of sequence similarity we might find them both in one UniRef50 cluster. We would keep both assignments for each locus so that we could examine either interpretation.
+Even for the same loci we may disagree on how to define a family. Consider two copies that arose by duplication in a distant ancestor. In the OMA orthology database we may find the two copies in separate groups if we choose a reference ancestor in which both copies were already present. On the basis of sequence similarity we might find them both in one UniRef50 cluster. With both assignments for each locus we can examine how much our interpretation depends on the classification.
 ## Linked gene histories
 How much do we learn about the relationships among species from a single family? We could select a set of reference trees and use **genefam-dist** to measure the distance from the published tree for each family to each reference in turn.
 
 To consider the families together, we could use **guenomu** ([de Oliveira Martins et al., 2016](#ref-deoliveiramartins-2016)) to estimate a probability distribution over species trees. For this we would use the gene trees and a record of which species each gene copy came from.
 
 Consider a biosynthetic cluster, a group of neighbouring genes involved in the production of a compound. The genes may have been inherited or transferred together. If we infer similar trees for these genes, we may be seeing the consequences of a single event.
-
-How often would genes from the same cluster agree on the branching pattern, or *topology*, of the species tree? Using **genefam-dist**, we would compare each gene tree with the same set of candidate species trees and identify the closest match. We could then ask whether we find the same match more often for genes from the same cluster than for genes scattered across the genome.
+### A proposed comparison of linked and dispersed genes
+How often would we infer the same branching pattern, or *topology*, from different genes in the cluster? Using **genefam-dist**, we could compare each gene tree with the same set of candidate species trees and identify the closest match. We could then ask whether we find the same match more often for genes from the same cluster than for genes scattered across the genome.
 
 The probability we assign to a topology after taking account of the gene trees is its *posterior probability*. We could omit the whole cluster and use **guenomu** to estimate how much that probability changed. For comparison, we could omit the same number of families from dispersed loci. We would choose families as similar as possible in the taxa sampled, the number of copies and the degree to which the gene trees were resolved.
 
@@ -54,12 +58,12 @@ For published trees from different parts of the same gene, we could use genefam-
 Would we infer a different root for the species tree if we divided a family into two groups at an ancient duplication? If we estimate a single tree for the whole family, we retain information about the relationships between the two groups. For example, de Oliveira Martins and colleagues retained these relationships in their comparison of TreeFam families with multiple copies in twelve species of *Drosophila*. If we estimate a tree for each group separately and treat them as independent, we no longer use those relationships.
 
 We could use **guenomu** to compare the resulting distributions of species trees, paying particular attention to the probability of each possible root. Because we would use the same copies in both analyses, we would report the two estimates separately.
-
+### Which families are informative about a branch?
 How much do the relationships we infer depend on including less widespread families? In the PPanGGOLiN classification, *persistent* families are generally widespread, *shell* families occur in subsets of the population and *cloud* families are rare. We could compare the persistent families alone with all three groups together. For each branch we would count how many families include the taxa needed to distinguish the alternatives. If support for the branch were weak, we could then ask whether we had few relevant trees to compare or many trees that disagreed.
 ### Comparing the signal of individual families
 Consider two published trees for the same family, estimated from different alignments of the same copies under the same model of sequence evolution. With **genefam-dist** we could compare both trees with the same set of reference species trees. A difference in the distances to a reference would indicate how sensitive that comparison was to the choice of alignment.
 
-In a PanMAN the authors use a single tree, called a PanMAT, to represent the history of many blocks of sequence. If we counted this topology once for each block, we would count the same inference many times.
+In a PanMAN, many blocks of sequence are represented by a single tree called a PanMAT. If we counted this topology once for each block, we would count the same inference many times.
 
 Does the choice of reference pangenome in Panmap affect the relationships we infer? Suppose we had two sets of gene trees for the same samples and loci, each inferred using a different reference. With **genefam-dist** we could identify the families for which the distances to a common set of species trees changed most. We could then use **guenomu** to compare support for the same clades across the two sets of gene trees. A *clade* comprises an ancestor and all its descendants.
 
@@ -67,7 +71,7 @@ When comparing distances we need to specify the scale. In the [TreeSignal class]
 
 [Minh, Hahn and Lanfear (2020)](#ref-minh-2020) define the *gene concordance factor* for a branch as the percentage of decisive gene trees in which we recover that branch. A tree is decisive if it contains the taxa needed to distinguish the alternatives at that branch.
 
-Consider two studies in which the authors used IQ-TREE. In one they chose the widespread markers in a BUSCO reference set. In the other they studied rarer families. Even if the authors reported identical percentages, the number of decisive trees in the two studies might differ greatly. When we compare their results with those for trees in which each species occurs only once, we also need to know how the authors treated additional copies.
+Consider two studies in which the authors used IQ-TREE. In one study they chose a BUSCO reference set of widespread markers that usually occur in a single copy. In the other they studied rarer families. Even if the authors reported identical percentages, the number of decisive trees in the two studies might differ greatly. When we compare their results with those for trees in which each species occurs only once, we also need to know how the authors treated additional copies.
 ## References
 <a id="ref-deoliveiramartins-2008"></a>de Oliveira Martins, L., Leal, É. and Kishino, H. (2008). Phylogenetic Detection of Recombination with a Bayesian Prior on the Distance between Trees. *PLOS ONE 3, e2651*. [doi:10.1371/journal.pone.0002651](https://doi.org/10.1371/journal.pone.0002651)
 

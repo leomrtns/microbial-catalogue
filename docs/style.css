@@ -20,8 +20,8 @@
   --sidebar-toggle-bg: #e1ebe3;
   --sidebar-toggle-color: var(--theme-color);
   --sidebar-toggle-height: 3.5rem;
-  --content-margin-inline: clamp(1.6rem, 4vw, 4.5rem);
-  --content-max-width: 72rem;
+  --content-margin-inline: clamp(1.6rem, 2.8vw, 3.5rem);
+  --content-max-width: 84rem;
 }
 /* The drawing is at the edge of the sheet. Keep that edge in view on phones. */
 body::before {
@@ -97,7 +97,8 @@ body[data-page="README.md"]::before { opacity: .68; }
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
-.markdown-section > :is(p, ul, ol) { max-width: 88ch; }
+/* Keep prose and tables aligned as the reading area grows. */
+.markdown-section > :is(p, ul, ol) { max-width: 116ch; }
 .markdown-section h1, .markdown-section h2 {
   font-family: var(--serif);
   font-weight: 500;
@@ -159,10 +160,11 @@ body[data-page="README.md"]::before { opacity: .68; }
   text-wrap: balance;
 }
 #microbial-gene-catalogues + p + p {
-  max-width: 60ch;
-  margin: 1.7rem 0;
+  max-width: 90ch;
+  margin: 1.5rem 0 .6rem;
   font: clamp(1.2rem, 2cqi, 1.5rem)/1.5 var(--serif);
 }
+#microbial-gene-catalogues + p + p + p { margin: 0 0 1.6rem; }
 [data-page="README.md"] .markdown-section > ol {
   counter-reset: part;
   max-width: none;
@@ -172,22 +174,28 @@ body[data-page="README.md"]::before { opacity: .68; }
   border-bottom: 1px solid #9fb4a7;
 }
 [data-page="README.md"] .markdown-section > ol li {
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  gap: .35rem 2rem;
+  align-items: baseline;
   margin: 0;
+  padding-block: 1.1rem;
   border-top: 1px solid #9fb4a7;
+  line-height: 1.55;
 }
 [data-page="README.md"] .markdown-section > ol a {
   display: flex;
   align-items: baseline;
   gap: .6rem;
-  padding-block: .95rem;
+  padding: 0;
   color: var(--strong-color);
-  font: clamp(1.2rem, 2.6cqi, 1.75rem)/1.2 var(--serif);
+  font: clamp(1.2rem, 2.1cqi, 1.65rem)/1.25 var(--serif);
   text-decoration-color: transparent;
 }
 [data-page="README.md"] .markdown-section > ol a::before {
   counter-increment: part;
   content: counter(part, upper-roman);
-  flex: 0 0 2em;
+  flex: 0 0 1.75em;
   color: #874426;
   font-size: .8em;
 }
@@ -198,6 +206,11 @@ body[data-page="README.md"]::before { opacity: .68; }
 }
 [data-page="README.md"] .markdown-section > ol a:hover { text-decoration-color: currentColor; }
 
+@container (max-width: 57rem) {
+  [data-page="README.md"] .markdown-section > ol li {
+    grid-template-columns: 1fr;
+  }
+}
 @container (max-width: 48rem) {
   [data-page="README.md"] .markdown-section::before {
     background-image: linear-gradient(90deg, #e7ece6 35%, #e7ece6df 65%, transparent),

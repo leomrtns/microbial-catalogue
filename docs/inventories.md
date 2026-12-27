@@ -1,4 +1,6 @@
 # Reading public inventories
+How much can we learn about a collection before downloading its sequences? In this chapter we use the lists of files and descriptions of database fields that researchers publish alongside their data. You can repeat all six examples independently of the software we used to import metadata.
+
 In the inventory for a study of the microbes in the rumen of cattle, we counted 288 assemblies. How many animals did the researchers sample? They combined samples for some of the assemblies and could have used material from one animal in several assemblies. We therefore cannot infer the number of animals from the number of assemblies.
 
 When we decide what we want to count, we also have to consider what information to keep. The authors of Logan ([Chikhi et al., 2024](#ref-chikhi-2024)) chose one protein sequence to represent each cluster of similar proteins. From the representatives alone we could count the clusters, but we could no longer count the proteins in each one. In Logan50, the list of cluster members takes up more space than the sequences chosen to represent the clusters.
@@ -7,13 +9,13 @@ There is a similar distinction between the number of gene families in a genome a
 
 For the six examples below we used published inventories and definitions of database fields. We give the exact revision of each document so that you can repeat the calculations without downloading the sequence archives. From the inventories alone we cannot tell whether the archives are intact or how completely the authors recorded the observations.
 ## Reproducing the examples
-We used six small text files, one for each example. The GitHub links in this chapter specify which version of each file to obtain from the publishers. The [script for the six examples](https://github.com/leomrtns/microbial-catalogue/blob/main/studies/inventories.py) uses these links and ignores any links within the downloaded files. For each file, the script calculates a checksum (a SHA-256 digest) and compares it with the value we recorded for that version. If the checksums differ, the script stops.
+We used six small text files, one for each example. The GitHub links in this chapter specify which version of each file to obtain from the publishers. The [script for the six examples](https://github.com/leomrtns/microbial-catalogue/blob/main/experiments/inventories.py) uses these links and ignores any links within the downloaded files. For each file, the script calculates a checksum (a SHA-256 digest) and compares it with the value we recorded for that version. If the checksums differ, the script stops.
 
 Run these commands from the repository root with Python 3.11 or later. With `--download`, the script fetches any missing files from GitHub before checking them. Without that option you can repeat the checks offline. You will also need Bash and `awk` for the two shell examples.
 
 ```sh
-python3 studies/inventories.py --download
-python3 studies/inventories.py
+python3 experiments/inventories.py --download
+python3 experiments/inventories.py
 ```
 
 The script saves the six files in `local/inventories/`. You can copy the code for each example directly from this chapter. Alternatively, add `--extract` to the second command to save all six examples as scripts in the same directory. You will see the path to each script. Read the code before you run it. For instance, from the repository root, run `python3 local/inventories/read-Proteins.py` for Logan50 or `bash local/inventories/read-metadata.sh` for the ocean inventory.
@@ -204,6 +206,12 @@ print(f"Total {total / 10**12:.2f} TB")
 ```
 
 Together, the two files ordered by cluster occupy 1,041 GiB, about four fifths of the 1.40 TB needed for the representatives and their membership tables. Most of the space would therefore go to storing the links between the representatives and the proteins from individual sequencing runs.
+### Planning for a 6 TB disk
+Could we keep the original files on a 6 TB external disk while converting them to another format? To estimate how much space we would need, we used project documentation and inventories available by 15 December 2026. For this comparison we considered files available without personal credentials and excluded those with known restrictions on reuse. We could estimate their sizes without downloading complete assemblies or annotations.
+
+For the metadata alone, add the [listed sizes](databases.md#storage-on-a-laptop) of the tables from OMDB (8 MB) and Genomes from Earth’s Microbiomes (12.4 MB) to the size of the [Forde group’s compressed ATB export](results.md#reproducing-the-counts) (12.1 MB). The total comes to about 33 MB.
+
+For the protein sequences and annotations, add the 1.40 TB calculated above for Logan50 to the 1.6 TB reported for the Bakta annotations of ATB release 0.2 and the August 2024 increment. A second copy of the same size would bring the total to about 6 TB. That would leave us practically no room for the assemblies, the catalogue itself or any temporary files. The actual space needed during conversion would depend on the output format.
 ## References
 <a id="ref-chikhi-2024"></a>Chikhi et al. (2024). [Logan, assembled sequences from the Sequence Read Archive]. *bioRxiv, preprint*. [doi:10.1101/2024.07.30.605881](https://doi.org/10.1101/2024.07.30.605881)
 

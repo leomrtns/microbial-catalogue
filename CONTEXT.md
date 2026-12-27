@@ -20,7 +20,7 @@ The [six-table audit](results/linked-metadata/audit.json) found no discrepancies
 
 - The 2,346,079 high-quality records overlap the ATB collection. The remaining 94,298 remain available.
 - The 901,341 GTDB R232 classifications use shortened assembly accessions. A verified mapping to ATB is still needed.
-- MITE 1.33 contributed 563 entries, 357 links to 172 MIBiG accessions and 529 citation rows. These refer to MIBiG 4.0.1. The [review of MIBiG 5.0](docs/specialist.md#mibig-and-compound-activity) concerns a separate edition.
+- MITE 1.33 contributed 563 entries, 357 links to 172 MIBiG accessions and 529 citation rows. These refer to MIBiG 4.0.1. The [review of MIBiG 5.0](docs/clusters.md#mibig-and-compound-activity) concerns a separate edition.
 
 ## Outstanding evidence
 The project has Bakta archives for the first two batches. Their contents, the corresponding assembly inventory on local storage and the original GECCO summaries still need checking. The optional region tables accept existing identifiers. No observed genome-wide family counts, identity profiles or phylogenetic results follow from the metadata import.
@@ -29,4 +29,6 @@ Roughly 20,000 families is a working estimate. UniRef50 is one candidate classif
 
 The intended computer is a Linux laptop with a 6 TB external USB hard disk. The working collection should leave space for sources, scratch files and study extracts. Sequence retrieval, PanMAN construction and access on this hardware remain unmeasured.
 ## Handbook
+Part I is an independent review, from the [introduction](docs/introduction.md) to the [comparative assessment](docs/databases.md). Part II covers the proposed data model, [sequence storage](docs/storage.md) and [phylogenomic inference](docs/inference.md). The pilot, tests and reports belong to Part III. Part IV records the reasons to retain or reconsider the choices made so far.
+
 The Docsify site lives in [docs](docs/) with the runtime, search plugin and figures stored locally. Serve it from the repository root as described in the [README](README.md#browse-the-documentation). The GitHub Pages source is `main` and `/docs`. Keep `.nojekyll` for the sidebar and change the search namespace in [index.html](docs/index.html) when revising indexed content.

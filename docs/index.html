@@ -3,36 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Compare microbial databases, their origins, coverage and terms of use. Read about Logan and AllTheBacteria or try the metadata pilot.">
-  <title>Microbial Catalogue</title>
+  <meta name="description" content="A handbook of microbial gene catalogues, from the sampling of isolates and environments to gene families, pangenomes and phylogenomic inference.">
+  <title>Microbial Gene Catalogues</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="vendor/docsify-5.1.0/core.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <a class="mobile-title" href="#/">Microbial Catalogue</a>
+  <a class="mobile-title" href="#/">Microbial Gene Catalogues</a>
   <div id="app">
-    <p>Opening the documentation… <a href="README.md">Read the Markdown directly</a></p>
+    <p>Opening the handbook… <a href="README.md">Read the Markdown directly</a></p>
   </div>
+  <script src="book.js"></script>
   <script>
     window.$docsify = {
-      name: 'Microbial Catalogue',
+      name: 'Microbial Gene Catalogues',
       loadSidebar: true,
       auto2top: true,
-      subMaxLevel: 2,
-      plugins: [function (hook) {
-        hook.doneEach(function () {
-          // Docsify keeps the menu open for chapters with subsections, obscuring the text on phones.
-          if (Docsify.util.isMobile() && document.querySelector('.sidebar.show')) {
-            document.querySelector('.sidebar-toggle').click();
-          }
-        });
-      }],
+      subMaxLevel: 0,
+      collapsibleSidebarGroups: true,
+      collapseSidebarGroups: true,
+      plugins: [bookNavigation],
       search: {
-        namespace: 'microbial-gene-catalogues-v13',
+        namespace: 'microbial-gene-catalogues-v14',
         paths: 'auto',
         insertAfter: '.app-name',
-        depth: 3,
+        depth: 4,
         placeholder: 'Search the handbook',
         noData: 'No matching pages'
       }

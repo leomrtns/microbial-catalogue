@@ -1,5 +1,5 @@
 # Logan and Logan50
-In [Logan](https://github.com/IndexThePlanet/Logan/tree/e88be6b018c14222ee7a57451fd3be92fcae0672) the unit of observation is a sequencing run. One run can contain DNA from hundreds of organisms, and several runs can describe the same isolate. Logan extends the range of habitats we can study beyond the [AllTheBacteria isolates](genomes.md). Some of the two projects’ assemblies come from the same original reads.
+In [Logan](https://github.com/IndexThePlanet/Logan/tree/e88be6b018c14222ee7a57451fd3be92fcae0672) the unit of observation is a sequencing run. One run can contain DNA from hundreds of organisms, and several runs can describe the same isolate. Logan extends the range of habitats we can study beyond the AllTheBacteria isolates. Some of the two projects’ assemblies come from the same original reads.
 ## Coverage and access
 [Chikhi et al. (preprint)](https://doi.org/10.1101/2024.07.30.605881) describe how the team assembled public DNA and RNA experiments from the Sequence Read Archive (SRA). A [unitig](https://github.com/IndexThePlanet/Logan/blob/e88be6b018c14222ee7a57451fd3be92fcae0672/Unitigs.md) follows an unbranched path through overlapping fragments. Longer [contigs](https://github.com/IndexThePlanet/Logan/blob/e88be6b018c14222ee7a57451fd3be92fcae0672/Contigs.md) span some of the branches that may arise from repeats, sequencing error or differences among organisms. The reported abundance of a unitig depends in part on sequencing depth. Estimating copy number in a genome also requires knowing which organism contributed the sequence.
 
@@ -15,7 +15,7 @@ The classification of a mixed sample also affects coverage. In the [authors’ c
 ## Logan proteins
 The [protein release](https://github.com/IndexThePlanet/Logan/blob/e88be6b018c14222ee7a57451fd3be92fcae0672/Proteins.md) covers **contigs through December 2023**. The authors subsequently [reported spurious repetitions and errors in the treatment of short branches](https://github.com/IndexThePlanet/Logan/blob/e88be6b018c14222ee7a57451fd3be92fcae0672/Stats-v1.1.md) in those contigs, a potential source of excess copies. The documentation still associates the protein clusters with the original contigs. The more recent run inventory includes two further years of submissions.
 
-The authors selected proteins that Prodigal classified as complete and clustered them at 50% identity with MMseqs2. The human-associated and non-human-associated categories describe the samples. Logan50 and [UniRef50](families.md) draw on different protein collections and have separate membership criteria. To relate the two we need to know which proteins belong to each cluster.
+The authors selected proteins that Prodigal classified as complete and clustered them at 50% identity with MMseqs2. The human-associated and non-human-associated categories describe the samples. Logan50 and UniRef50 draw on different protein collections and have separate membership criteria. To relate the two we need to know which proteins belong to each cluster.
 
 | Product | Human-associated | Non-human-associated |
 | --- | ---: | ---: |
@@ -33,7 +33,7 @@ The two membership tables describe the same associations in opposite orders. The
 </figure>
 
 Both selections include the human-associated and non-human-associated sets. Adding all predicted proteins to the larger selection would bring the total to about 3.35 TiB (3.68 TB), before allowing for indices, temporary files or the ATB archives.
-## Counting the cost of membership
+### Counting the cost of membership
 The Python example reads the size table in the authors’ current [protein release notes](https://github.com/IndexThePlanet/Logan/blob/e88be6b018c14222ee7a57451fd3be92fcae0672/Proteins.md). The variable `description_url` gives the address of the Markdown source. The two file suffixes select representatives and the membership tables ordered by cluster. The figures use GiB and TiB, so the calculation converts each to bytes before addition. It stops if either product has an unexpected number of files.
 
 ```python

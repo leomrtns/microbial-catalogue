@@ -1,27 +1,31 @@
-- [Overview](/)
-
+- [Title page](/)
 - I. Microbial databases
-  - [Findings and comparison](databases.md)
-  - [Genome collections](genomes.md)
-  - [Logan and Logan50](logan.md)
-  - [Metagenomes and habitats](metagenomes.md)
-  - [Gut collections across hosts](gut.md)
-  - [Pangenomes and gene families](families.md)
-  - [Clinical and specialist resources](specialist.md)
-  - [Sampling and metadata](sampling.md)
-
+  - [1. Microbial genomics](introduction.md)
+  - Genomes and environments
+    - [2. Genome collections](genomes.md)
+    - [3. Logan and Logan50](logan.md)
+    - [4. Metagenomes](metagenomes.md)
+    - [5. Host microbiomes](gut.md)
+  - Genes and their functions
+    - [6. Families and orthology](families.md)
+    - [7. Pangenomes](pangenomes.md)
+    - [8. Biosynthetic gene clusters](clusters.md)
+    - [9. Clinical microbiology](specialist.md)
+  - Comparing collections
+    - [10. Metadata and sampling](sampling.md)
+    - [11. Coverage and reuse](databases.md)
 - II. Catalogue design
-  - [From samples to families](design.md)
-
+  - [12. Samples, loci and families](design.md)
+  - [13. Storage and retrieval](storage.md)
+  - [14. Phylogenomic inference](inference.md)
 - III. Software and results
-  - [Run the pilot](quickstart.md)
-  - [Download public metadata](download.md)
-  - [Work with snapshots](snapshots.md)
-  - [Local catalogue workflow](catalogue.md)
-  - [Validation status](results.md)
-  - [Data sources](sources.md)
-
+  - Metadata pilot
+    - [15. Installation and tests](quickstart.md)
+    - [16. Downloading metadata](download.md)
+    - [17. Comparing snapshots](snapshots.md)
+  - [18. Catalogue workflow](catalogue.md)
+  - [19. Empirical results](results.md)
+  - [20. Sources and licences](sources.md)
 - IV. Research decisions
-  - [Decisions and open questions](decisions.md)
-
+  - [21. Choices and open questions](decisions.md)
 - [GitHub repository](https://github.com/leomrtns/microbial-catalogue)

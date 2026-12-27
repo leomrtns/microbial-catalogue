@@ -1,4 +1,8 @@
 # Run the pilot
+We are developing a local catalogue for healthcare studies. The expanded pilot stores AllTheBacteria (ATB) metadata, Genome Taxonomy Database (GTDB) classifications and published links between MITE enzyme entries and MIBiG clusters in separate Parquet tables. It reuses completed partitions and records the provenance of existing PanMAN archives.
+## Metadata pilot
+Use a small set of actual metadata records to check that an import preserves the original values, missing fields and provenance. Keep each version as a separate Parquet snapshot.
+
 To repeat the published study, [build the linked tables](catalogue.md#reproduce-the-linked-tables) after installing DuckDB. For a smaller pilot, start with a few rows from an actual metadata export. The pilot can run offline once the source files are available.
 ## Install
 Use Python 3.11 or newer on Linux. Run these commands in the repository root. The directory `.venv` keeps the pilot’s dependencies separate from the system installation. Activation selects the copy of Python in that directory for the current shell.
@@ -10,8 +14,8 @@ python3 -m venv .venv
 # Install the packages required by the pilot in that environment.
 python -m pip install -r pilot/requirements.txt
 ```
-## Check the installation offline
-The repository includes [published test data](sources.md#test-data-provenance) and [open tables](results.md#linked-metadata). With the virtual environment active, run these checks from the repository root. The commands use local files only.
+### Check the installation offline
+The repository includes published test data and open tables. With the virtual environment active, run these checks from the repository root. The commands use local files only.
 
 ```sh
 # Exercise the snapshot, collection, download and reporting code.
@@ -23,12 +27,22 @@ python -m pilot snapshot tests/data/dated_records.csv "$checkdir/v1"
 python -m pilot compare "$checkdir/v1" "$checkdir/v1"
 ```
 
-The tests should finish with `OK`. The snapshot contains 2,004 rows. Comparing it with itself checks that the saved table can be read and its checksum verified. Expect 2,004 shared identifiers and no differences. These identifiers give row positions within the [published extract](sources.md#date-and-quality-fields). Use stable identifiers for comparisons between independent exports.
+The tests should finish with `OK`. The snapshot contains 2,004 rows. Comparing it with itself checks that the saved table can be read and its checksum verified. Expect 2,004 shared identifiers and no differences. These identifiers give row positions within the published extract. Use stable identifiers for comparisons between independent exports.
 ## Choose a small input
-Use your own [CSV with a record_id column](snapshots.md) or a reviewed `metadata-preview.csv` from the [public metadata guide](download.md). If someone has already shared a preview with you, you only need that CSV for this check.
+A preview of a European Nucleotide Archive (ENA) table is useful for inspecting its format before a larger import.
 
-The downloader takes up to 50 rows from each selected table. It downloads the full selected file before making a preview. Use the preview to check formatting. Its row positions do not support comparisons between releases.
-## Save the snapshot
+| What you have | What you can check |
+| --- | --- |
+| A CSV with stable record IDs | Import the table and inspect field coverage. |
+| A preview from a downloaded ENA table | Check column formats and inspect the selected values. |
+| Two versions of a table with the same ID scheme | Count changes, additions and removals. |
+
+Preview IDs describe row positions in a file. They cannot establish whether two releases contain the same observation.
+
+Use your own CSV with a `record_id` column or a reviewed `metadata-preview.csv` from the [public metadata guide](download.md). If you already have a preview, you can use it directly.
+
+The downloader fetches each selected file in full before saving up to 50 rows from the table for the preview.
+### Save the snapshot
 Point the command at your input CSV and a new directory.
 
 ```sh
@@ -37,6 +51,10 @@ python -m pilot snapshot ../atb-metadata/metadata-preview.csv ../preview-v1
 ```
 
 The command prints the manifest. Check the source filename, SHA-256 digest, row count and missing fields against your export. Keep the original CSV and any accompanying `metadata-summary.json` together. That summary describes the full source tables, so its counts will usually exceed those in the preview.
+### Trace a result
+Each [snapshot](snapshots.md) includes a JSON manifest with the source filename, import time, checksums and counts. Keep the source details with the snapshot. The source guide explains the difference between release dates and metadata retrieval dates.
+### Current scope
+The [results](results.md#linked-metadata) cover public metadata and cross-references. The pilot can validate tables of occurrence and region identifiers supplied separately. Reading Bakta annotations and establishing identity across the chosen gene families remain future work.
 ## Use an external hard drive
 If the source or output lives on a USB drive, choose an existing directory on the laptop's internal disk for temporary files. The example below assumes your home directory is on the internal disk.
 
